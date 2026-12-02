@@ -200,7 +200,7 @@ Unchanged.
 
 - Build secrets, `--target`, `--sbom` use BuildKit/buildx, included in Docker Desktop; no extra install seen on the pages. https://docs.docker.com/build/building/secrets/
 - `HEALTHCHECK --start-interval` needs Docker Engine 25.0 or later. https://docs.docker.com/reference/dockerfile/
-- Docker Scout analysis is on by default for Docker Hub repos; local CLI use needs no stored data; org role Editor/Owner to enable. https://docs.docker.com/scout/explore/analysis/
+- Docker Scout image analysis is "available by default for Docker Hub repositories"; "You must have the Editor or Owner role in the Docker organization to activate image analysis on a repository." (fix 2026-12-02, page re-opened; the earlier wording "on by default" was wrong.) https://docs.docker.com/scout/explore/analysis/
 - Rootless mode and userns-remap are Linux-daemon features (they edit `/etc/subuid`, `/etc/subgid`, `/etc/docker/daemon.json`); on macOS Desktop the daemon is inside the VM, so learners can read but not try them on the host. (Inference from the VM fact 65, not a page statement.)
 - Verify a layer claim yourself: `docker build -t t .`, edit one source file, `docker build -t t .` again, compare which steps print as cached. (Team exercise, not a doc.)
 

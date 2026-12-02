@@ -731,10 +731,17 @@ Learning prototype. The `matrix` block shape is from the GitHub docs. The key na
             --max-budget-usd 1.00
             --permission-mode acceptEdits
             --allowedTools "Read,Edit"
-      - if: steps.done.outputs.skip != 'true'
-        run: mkdir -p migration-progress && touch "migration-progress/${{ matrix.slug }}.done" && python -m pytest
-      - id: cpr
+      - id: guard
         if: steps.done.outputs.skip != 'true'
+        run: |
+          if git status --porcelain --untracked-files=all | grep -qE '^.. ${{ matrix.path }}/'; then
+            mkdir -p migration-progress && touch "migration-progress/${{ matrix.slug }}.done"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.guard.outputs.changed == 'true'
+        run: python -m pytest
+      - id: cpr
+        if: steps.guard.outputs.changed == 'true'
         uses: peter-evans/create-pull-request@v8
         with:
           branch: claude/migrate-${{ matrix.slug }}
@@ -749,7 +756,7 @@ What each part does, and what is verified:
 - **Why this example is a single job.** It holds the model key beside `contents: write` and `pull-requests: write`, which section 4 says to avoid. It is one job for brevity. It repeats the one-job trade-off from section 7. A production version would apply the three-job split from section 5.4 and 5.5 to each slice. `--max-budget-usd 1.00` is a placeholder value, added so this example obeys common mistake 11. The test step also has no install line. Installing your test dependencies before `python -m pytest` is a placeholder you must fill in, as in section 5.2.
 - `matrix.include` adds combinations, so each entry carries two values. This is named on the matrix page. ([matrix](https://docs.github.com/en/actions/using-jobs/using-a-matrix-for-your-jobs)) **Not verified in the brief:** the `${{ matrix.slug }}` expression itself, and whether the job-level `concurrency` key may read the `matrix` context. The matrix page as returned showed only a `matrix` block (`version: [10, 12, 14]`), not how to read a value. Check GitHub's contexts reference before you rely on either. If `concurrency` cannot read `matrix`, the fixed-branch design still stops duplicate PRs per slice, but two runs of the same slice could race.
 - The slice name reaches the prompt and the `branch` by plain text substitution. The values are ours and fixed in the file. Never fill a prompt or a `run:` line from text an outsider can write. The slug has no `/`, so the branch is `claude/migrate-api`. If you build a slug from a path in a script, `tr '/' '-'` does the swap. That command is the content team's, not from the sources.
-- **Progress, way 1: a marker file in the pull request.** The slice's PR adds `migration-progress/api.done`. Merging the PR records the slice as done. The next run's first step finds the file and skips the slice. This is the content team's design. `create-pull-request` commits untracked files, so the marker joins the PR. ([create-pr](https://github.com/peter-evans/create-pull-request)) One file per slice means two slice PRs never edit the same line. Its weakness: a slice is "done" only after a person merges, so an unmerged slice is re-run and updates its open PR. The marker is created in the test step, just before `pytest`. If the tests fail, the job fails, the PR step never runs, and the marker is thrown away with the runner. So a marker only ever reaches the repository inside a PR whose tests passed. `$GITHUB_OUTPUT` and the `if:` step condition are not in the brief.
+- **Progress, way 1: a marker file in the pull request.** The slice's PR adds `migration-progress/api.done`. Merging the PR records the slice as done. The next run's first step finds the file and skips the slice. This is the content team's design. `create-pull-request` commits untracked files, so the marker joins the PR. ([create-pr](https://github.com/peter-evans/create-pull-request)) One file per slice means two slice PRs never edit the same line. Its weakness: a slice is "done" only after a person merges, so an unmerged slice is re-run and updates its open PR. The marker is created in the `guard` step, and only when `git status --porcelain --untracked-files=all` lists a path under the slice (the same no-change idea as section 5.4). If the agent changed nothing, for example because it hit `--max-turns` or the budget cap, there is no marker, no test step and no PR. If the tests then fail, the job fails, the PR step never runs, and the marker is thrown away with the runner. So a marker only reaches the repository inside a PR that has a real change under the slice and whose tests passed. Passing tests still prove only what they test. A reviewer should reject a PR whose only change is the marker file. The guard is the content team's design, not from the sources. `$GITHUB_OUTPUT`, the `if:` step condition and the `grep` pattern are not in the brief.
 - **Progress, way 2: read the output per slice.** The last step prints `pull-request-operation` (`created`, `updated`, `closed` or `none`). A step that was skipped has an empty output, so the example prints `skipped`. This shows the state of one run in its log. It does not remember anything for the next run. ([create-pr](https://github.com/peter-evans/create-pull-request))
 - Not covered: a tracking issue that a job updates, and collecting results from all matrix jobs into one summary. The sources opened here do not show a verified way to do either, so this lesson does not teach them.
 

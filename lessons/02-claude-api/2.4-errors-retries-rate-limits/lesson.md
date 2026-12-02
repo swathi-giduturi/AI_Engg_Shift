@@ -375,7 +375,7 @@ A growing loop eventually sends too much. Two different errors are easy to mix u
 
 So a context overflow shows up as `BadRequestError`, and a retry with the same messages cannot fix it. **Team advice:** match on the error type and treat the message text as unstable.
 
-**Check before you send.** `client.messages.count_tokens(model=..., messages=[...])` returns an object with `.input_tokens`. Everything counts toward the window: the system prompt, every message including tool results, images and documents, tool definitions, and output including thinking. `input_tokens`, `cache_read_input_tokens` and `cache_creation_input_tokens` all count toward the window. ([python-sdk](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python), [context-windows](https://platform.claude.com/docs/en/build-with-claude/context-windows))
+**Check before you send.** `client.messages.count_tokens(model=..., messages=[...])` returns an object with `.input_tokens`. Pass the same `tools` and `system` that the real request sends, because the endpoint accepts them and they count toward the window. The count is an estimate. ([token-counting](https://platform.claude.com/docs/en/build-with-claude/token-counting)) Everything counts toward the window: the system prompt, every message including tool results, images and documents, tool definitions, and output including thinking. `input_tokens`, `cache_read_input_tokens` and `cache_creation_input_tokens` all count toward the window. ([python-sdk](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python), [context-windows](https://platform.claude.com/docs/en/build-with-claude/context-windows))
 
 **How to shrink the context.**
 
@@ -399,7 +399,7 @@ So a context overflow shows up as `BadRequestError`, and a retry with the same m
                return messages[:i] + messages[i + 2:]
        return messages                    # nothing safe to drop
 
-   while too_big(MODEL, messages):        # too_big is in Part 10 (count_tokens)
+   while too_big(MODEL, messages, tools=tools):   # too_big is in Part 10; pass the same tools (and system) as the real request
        shorter = trim_oldest_pair(messages)
        if shorter is messages:
            raise LoopBudgetExceeded("cannot shrink the context")
@@ -1015,9 +1015,12 @@ Not run by the content team — you will run and verify it in the lab.
 ```python
 TOKEN_BUDGET = 150_000   # our choice: set it below the model's context window
 
-def too_big(model, messages):
-    count = client.messages.count_tokens(model=model, messages=messages)
+def too_big(model, messages, **extra):   # extra: tools=..., system=... as in the real request
+    count = client.messages.count_tokens(model=model, messages=messages, **extra)
     return count.input_tokens > TOKEN_BUDGET
+
+# Use it with the same tools (and system prompt, if any) the real request sends:
+#   too_big("claude-sonnet-5-5", messages, tools=tools)
 
 response = client.beta.messages.create(
     model="claude-sonnet-5-5",
@@ -1039,6 +1042,7 @@ print(response.context_management)    # reports applied_edits when something was
 
 Not run by the content team — you will run and verify it in the lab.
 
+- `count_tokens` accepts the same inputs as a message, "including support for system prompts, tools, images, and PDFs". So `too_big` passes through `tools=` (and `system=`) with `**extra`. If you leave them out, the count misses the tool definitions and system prompt, which also count toward the window, and the trim loop can stop too early and still get the 400. The count is an estimate, so keep `TOKEN_BUDGET` below the window with room to spare. Token counting supports client tools; a request with other server tools returns an error. ([token-counting](https://platform.claude.com/docs/en/build-with-claude/token-counting))
 - `count_tokens` returns an object with `.input_tokens`. Everything in the request counts toward the window. ([python-sdk](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python), [context-windows](https://platform.claude.com/docs/en/build-with-claude/context-windows))
 - `TOKEN_BUDGET` is our own number, our choice below 1M. The context-windows page lists Claude Sonnet 5.5 among the models with a 1M-token context window, and says one request to such a model can generate up to 128k output tokens (`max_tokens`). ([context-windows](https://platform.claude.com/docs/en/build-with-claude/context-windows)) (Fix added 2026-12.)
 - The `context_management` block is based on the docs' sample. The sample also had a text-editor tool, a web search tool and `exclude_tools`, which we left out. The docs sample uses `claude-opus-5-5`. Here the model is `claude-sonnet-5-5`, to match 2.2. Check that this model supports context editing. ([context-editing](https://platform.claude.com/docs/en/build-with-claude/context-editing))
@@ -1421,6 +1425,7 @@ Added 2026-11-27 (deepening):
 - Batch processing — https://platform.claude.com/docs/en/build-with-claude/batch-processing
 - Context windows — https://platform.claude.com/docs/en/build-with-claude/context-windows
 - Context editing — https://platform.claude.com/docs/en/build-with-claude/context-editing
+- Token counting (`count_tokens` with tools and system) — https://platform.claude.com/docs/en/build-with-claude/token-counting
 - Streaming (error recovery) — https://platform.claude.com/docs/en/build-with-claude/streaming
 - Python asyncio tasks and timeouts (`asyncio.timeout`, `asyncio.wait_for`; added 2026-12) — https://docs.python.org/3/library/asyncio-task.html
 - Effective harnesses for long-running agents — https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents

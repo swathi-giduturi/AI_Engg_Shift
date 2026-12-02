@@ -222,7 +222,7 @@ Example tier numbers for Claude Sonnet 5.5 as shown 2026-11-27: Start 4,000 RPM 
 
 **Ramp limits.** A separate cap limits how fast usage can grow. A sharp rise, or a burst within seconds, can return 429 even when ITPM and OTPM are fine. The error type is `rate_limit_error` with `error.details.error_code` = `ramp_limit_exceeded`. The page's advice: wait at least `retry-after`, hold traffic at the level where requests succeed, then raise it by at most one step per minute; start bulk jobs low and spread them evenly. The Message Batches API is not subject to ramp limits and has its own limits. ([Rate limits](https://platform.claude.com/docs/en/api/rate-limits))
 
-**Spend cap 429 is different.** `error.details.error_code` = `enforced_spend_limit_reached`, same type `rate_limit_error`, but there is no `retry-after` header and SDK retries fail until access resumes (00:00 UTC on the first of next month). Monthly caps: Start $500, Build $1,000, Scale $200,000 USD. A self-set limit returns HTTP 400 `invalid_request_error`. Workspace limits can be set below the organisation limit; organisation limits always apply. A retry loop that treats this like a normal 429 will spin for weeks, so read the error code. ([Rate limits](https://platform.claude.com/docs/en/api/rate-limits))
+**Spend cap 429 is different.** `error.details.error_code` = `enforced_spend_limit_reached`, same type `rate_limit_error`, but there is no `retry-after` header and SDK retries fail until access resumes. Usage pauses until 00:00 UTC on the first of next month "unless you request a higher limit sooner", and "Moving to a higher tier restores access" (Request tier increase on the Console Rate limits page). That recovery path is a tier or limit increase request, made by a person, not by your code. Monthly caps: Start $500, Build $1,000, Scale $200,000 USD. A self-set limit returns HTTP 400 `invalid_request_error`. Workspace limits can be set below the organisation limit; organisation limits always apply. A retry loop that treats this like a normal 429 will spin for weeks, so read the error code. ([Rate limits](https://platform.claude.com/docs/en/api/rate-limits))
 
 **Headers to monitor.** `retry-after`; `anthropic-ratelimit-requests-limit|remaining|reset`; `anthropic-ratelimit-tokens-...`; `anthropic-ratelimit-input-tokens-...`; `anthropic-ratelimit-output-tokens-...`; `anthropic-workspace-id`. The token headers show the most restrictive limit currently in effect. ([Rate limits](https://platform.claude.com/docs/en/api/rate-limits))
 
@@ -851,7 +851,7 @@ When there is one team and one agent. A README and a decision log are enough. A 
 **15. Retrying a spend-cap 429 like a normal one**
 
 - *How to spot it:* retries loop with no `retry-after` header and keep failing.
-- *How to fix it:* read `error.details.error_code`. `enforced_spend_limit_reached` means access resumes only at 00:00 UTC on the first of next month, so alert and stop instead of retrying. ([Rate limits](https://platform.claude.com/docs/en/api/rate-limits))
+- *How to fix it:* read `error.details.error_code`. `enforced_spend_limit_reached` means access resumes at 00:00 UTC on the first of next month, or sooner if a person requests a tier or limit increase. Retrying will not help, so alert and stop instead of retrying. ([Rate limits](https://platform.claude.com/docs/en/api/rate-limits))
 
 **16. Counting cached tokens against capacity, or ignoring ramp limits**
 

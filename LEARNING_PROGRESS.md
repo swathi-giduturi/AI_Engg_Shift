@@ -1,6 +1,6 @@
 # Learning Progress
 
-Updated: 2026-12-01
+Updated: 2026-12-02
 
 ## Where we are
 - Phase: **content built and deepened, learning not started.**
@@ -8,6 +8,8 @@ Updated: 2026-12-01
 - Content: 87 topics, 13 module labs, 3 project briefs (9 milestones). Every item has a `review.md`; statuses below are from the status block at the top of each file. All 87 topics also have a cheat sheet (`cheatsheet.md`), and 94 of 100 topic and lab folders have a `code-check.md`.
 - Deepening: the 32 High and 41 Medium priority topics from `curriculum/DEPTH_AUDIT.md` were deepened on 2026-11-27 to 2026-12-01 and re-reviewed. The 14 Low priority topics were not deepened. Depth and breadth ratings in the audit describe the content *before* that pass.
 - Code: a small model ran about 1,000 offline samples on 2026-11-27 (`curriculum/CODE_CHECK.md`); live-API, Docker and cloud code was only syntax-checked. The deepening pass ran its new code the same way.
+- Teaching rewrite (pilot): lessons 1.4, 2.2 and 8.4 were rewritten for teaching quality on 2026-12-02 (mental model first, one idea at a time, short inline source labels). Their old versions are in Git history. The other 84 lessons are still in the first-build form: accurate and broad, but dense, with many inline source notes and add-on sections. Their practice files still use the old section names; each rewritten lesson ends with a table that maps them.
+- Open review items (2026-12-02): 329 items remain across 68 folders: 2 Should fix (6.2, 15.4) and 327 Minor (mostly stale line numbers, small wording and small missing detail). 54 Should-fix items from the earlier count of 56 were closed in a fix round and re-checked by an independent reviewer. The `review.md` files of 5.3 and 13.2 had been overwritten with other topics' records; they were repaired.
 - Next step: learner starts topic 1.1 (`lessons/01-foundations/1.1-python-environment/`), in build order from `curriculum/TOPICS.md`.
 
 ## Completion rule
@@ -18,7 +20,7 @@ A topic is complete only when the learner has (a) explained it correctly and (b)
 
 | Item | Count | Status |
 |---|---|---|
-| Topics | 87 | 6 PASS, 47 PASS with minor items, 34 USABLE (items open, no blockers), 0 with blockers |
+| Topics | 87 | 6 PASS, 42 PASS with minor items, 39 USABLE (items open, no blockers), 0 with blockers |
 | Module labs | 13 | All PASS with minor items |
 | Project briefs | 3 | All PASS with minor items |
 
@@ -28,12 +30,12 @@ Columns "Lesson approved", "Exercise passed" and "Status" are the learner's, fil
 | Topic | Title | Content review | Lesson approved | Exercise passed | Status | Date |
 |---|---|---|---|---|---|---|
 | 1.1 | Python working environment: virtual environments, dependencies, run... | PASS with minor items | no | no | not started | |
-| 1.2 | Type hints and data models | PASS with minor items | no | no | not started | |
+| 1.2 | Type hints and data models | USABLE (items open, no blockers) | no | no | not started | |
 | 1.3 | JSON and JSON schemas | PASS with minor items | no | no | not started | |
 | 1.4 | Async code | USABLE (items open, no blockers) | no | no | not started | |
 | 1.5 | Calling HTTP APIs: requests, responses, status codes, headers, time... | USABLE (items open, no blockers) | no | no | not started | |
 | 1.6 | Environment variables and secrets | PASS with minor items | no | no | not started | |
-| 1.7 | How large language models work: training, predicting the next token... | PASS with minor items | no | no | not started | |
+| 1.7 | How large language models work: training, predicting the next token... | USABLE (items open, no blockers) | no | no | not started | |
 | 1.8 | Tokens and context windows | USABLE (items open, no blockers) | no | no | not started | |
 | 1.9 | Prompt basics: clear instructions, context, examples, asking for a ... | PASS with minor items | no | no | not started | |
 | 2.1 | Messages, roles, system prompts, request settings, stop reasons | USABLE (items open, no blockers) | no | no | not started | |
@@ -76,11 +78,11 @@ Columns "Lesson approved", "Exercise passed" and "Status" are the learner's, fil
 | 10.1 | Threat model for agents: prompt injection, too much authority, data... | USABLE (items open, no blockers) | no | no | not started | |
 | 8.2 | Memory: within a task, across sessions, and what should never be st... | PASS | no | no | not started | |
 | 8.3 | Embeddings and similarity | PASS with minor items | no | no | not started | |
-| 8.4 | Vector databases: indexing, filters, updates | PASS with minor items | no | no | not started | |
+| 8.4 | Vector databases: indexing, filters, updates | USABLE (items open, no blockers) | no | no | not started | |
 | 8.5 | The RAG pipeline: chunking, retrieval, answering with citations | USABLE (items open, no blockers) | no | no | not started | |
 | 8.6 | RAG evaluation: a golden dataset, retrieval measures, checking that... | PASS with minor items | no | no | not started | |
 | 8.7 | Hybrid search and reranking | USABLE (items open, no blockers) | no | no | not started | |
-| 8.8 | Agent-driven retrieval: giving the agent a search tool instead of a... | PASS with minor items | no | no | not started | |
+| 8.8 | Agent-driven retrieval: giving the agent a search tool instead of a... | USABLE (items open, no blockers) | no | no | not started | |
 | 9.3 | The agent evaluation harness, and when an existing evaluation frame... | PASS with minor items | no | no | not started | |
 | 9.4 | Trajectory analysis | USABLE (items open, no blockers) | no | no | not started | |
 | 9.5 | Observability: structured logs, traces, metrics, and tracing tools | PASS | no | no | not started | |
@@ -96,7 +98,7 @@ Columns "Lesson approved", "Exercise passed" and "Status" are the learner's, fil
 | 11.3 | Cutting tokens and latency: caching, context trimming, parallel wor... | PASS with minor items | no | no | not started | |
 | 11.4 | Improving accuracy and reliability from evaluation results: prompt ... | USABLE (items open, no blockers) | no | no | not started | |
 | 13.1 | Git and pull requests | PASS with minor items | no | no | not started | |
-| 13.2 | CI pipeline basics: triggers, jobs, steps, pipeline secrets, failin... | PASS with minor items | no | no | not started | |
+| 13.2 | CI pipeline basics: triggers, jobs, steps, pipeline secrets, failin... | USABLE (items open, no blockers) | no | no | not started | |
 | 13.3 | Packaging agent services with Docker: an agent and its MCP server a... | PASS with minor items | no | no | not started | |
 | 13.4 | Claude Code in a CI pipeline: code review and test generation | USABLE (items open, no blockers) | no | no | not started | |
 | 13.10 | Evaluation gates in CI | PASS | no | no | not started | |
@@ -140,7 +142,7 @@ Columns "Lesson approved", "Exercise passed" and "Status" are the learner's, fil
 None yet. Learning has not started.
 
 ## Known content items to watch
-- 34 topics are USABLE with open items: read the open items in their `review.md` first.
+- 39 topics are USABLE with open items: read the open items in their `review.md` first.
 - Code was only partly run (see above). Failures the code runner reported are in each topic's `code-check.md`; a small model ran them, so re-check before trusting a reported failure. If a step fails, check the official docs listed in that topic's `resources.md`.
 - Topics 1.7, 8.4 and 10.8 were rated Thin in the audit before deepening; their current review status is in the table above.
 - The 14 Low-priority topics (see `curriculum/DEPTH_AUDIT.md`, section 2c) were not deepened. Items still open after the deepening pass are listed in each `review.md` under "Open items".

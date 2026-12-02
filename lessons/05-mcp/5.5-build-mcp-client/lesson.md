@@ -832,7 +832,7 @@ async def guarded_call(clients, routes, block, timeout_s=30.0):
             text = "\n".join(b.text for b in result.content if isinstance(b, TextContent))
             is_error = result.is_error
         except Exception as exc:
-            text = f"Tool call failed ({type(exc).__name__}): {exc}. Check the arguments."
+            text = f"Tool call failed ({type(exc).__name__}). Check the arguments."
     print(json.dumps({"ts": time.time(), "server": key, "tool": original,
                       "args": block.input, "seconds": round(time.monotonic() - started, 3),
                       "is_error": is_error, "denied": denied is not None}), file=sys.stderr)
@@ -848,6 +848,7 @@ This is our design, from the approval and timeout advice in `resources.md` secti
 - `CONFIRM` is a list you own. The `destructiveHint` annotation is untrusted unless the server is trusted.
 - A denial and a failure both return a normal `tool_result` with `is_error: True`. The 2.2 rule holds: every `tool_use` gets a `tool_result`. The messages say what to do next, as Anthropic advises.
 - `read_timeout_seconds=timeout_s` is the call timeout. `asyncio.timeout(timeout_s + 5)` is a second cap around the whole call. Test both against a server tool that sleeps. What exact exception the first one raises was not shown in the docs, so the `except Exception` covers it.
+- The exception branch sends only the exception type to the model, not the text. The text of an unknown exception can hold a secret. Put the full text in the audit log, not in the model's context. This is content team advice (see `resources.md` section 7), not a documented rule. In this prototype, add `"error": str(exc)` to the log line yourself, after redacting it.
 - The audit line goes to stderr as JSON. It has the timestamp, server, tool, arguments, duration and `is_error`. **Redact secrets from `args` first.** This prototype does not.
 - `input()` blocks the event loop while the human thinks. That is acceptable for a one-user prototype. For anything concurrent, ask through an async channel.
 - Use `guarded_call` in place of `run_mcp_tool` in the loop.

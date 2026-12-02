@@ -95,6 +95,7 @@ When the file is run as a script, it takes the job name from the first command-l
 - **Init message.** When the first `SystemMessage` that carries a session ID arrives, save the ID with status `"running"`. A later system message must not overwrite a status saved from a result.
 - **Every result message.** Save `session_id` and set `status` to the message's `subtype`, on success and on error. Add `total_cost_usd` to `cost_usd`, unless it is `None`.
 - Read `result` only when the subtype is `success`.
+- **Known gap, not a requirement.** The Python reference (section `ResultError`) says a run that ends on a refusal (`stop_reason` "refusal") or on a failed final request (cause in `terminal_reason`, for example "api_error") can still carry subtype `"success"`. R4, R5 and R6 save the subtype as the status, and the checks assume that, so your runner will record such a run as finished and never resume it. Do not change the checks to fix this. Write it down as a limit when you grade yourself (see `rubric.md`, Architecture and Code gaps).
 
 ### R5. Choosing between resume and a new session
 

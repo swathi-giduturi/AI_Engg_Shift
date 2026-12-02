@@ -389,7 +389,9 @@ CALLS_ADAPTER = TypeAdapter(list[ToolCall])      # built once, reused
 
 
 def _path(loc) -> str:
-    """('calls', 1, 'order_id') -> 'calls[1].order_id'. An empty loc gives ''."""
+    """('calls', 1, 'refund', 'order_id') -> 'calls[1].refund.order_id'. An empty loc gives ''.
+    The tag ('refund') is in the location because calls is a discriminated union.
+    Expected from the Unions page (pet.dog.barks); record what you see."""
     path = ''
     for part in loc:
         if isinstance(part, int):

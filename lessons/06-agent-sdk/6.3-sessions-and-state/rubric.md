@@ -96,6 +96,7 @@ Go through each heading and write down every gap you find in your own file. An h
 - The early save not guarded. A system message after the result sets the status back to `running`, and a finished job is paid for again.
 - `save_entry` that writes only the one entry it holds, deleting the other jobs.
 - `attempts` added after the call. A killed attempt is never counted.
+- `status = message.subtype` saved as-is. A refusal or a failed final request can still have subtype `"success"` (Python reference, `ResultError`), so the job is marked done and never resumed. This is a known limit of the exercise: name it, and say you would check `stop_reason` and `terminal_reason` before saving `"success"`.
 - `except` that catches `Exception` and then does nothing visible. At least print the error text.
 - The attempts limit checked at the start but not before the fallback call.
 - A `break` or `return` inside the fallback that leaves the ledger saying `resume_failed` after a successful new session.

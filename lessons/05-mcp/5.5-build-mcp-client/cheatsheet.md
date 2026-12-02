@@ -118,7 +118,7 @@ Wire messages: `tools/list` (may hold `cursor`), `tools/call` (`name`, `argument
 
 **Async model.** `from anthropic import AsyncAnthropic`; `await claude.messages.create(...)`. The sync client blocks the event loop.
 
-**Approval and audit (your design).** One `guarded_call`: allowlist, human confirm for your own destructive list, JSON log line (ts, server, tool, redacted args, seconds, is_error). Denial = `tool_result` with `is_error: true` and an instructive message.
+**Approval and audit (your design).** One `guarded_call`: allowlist, human confirm for your own destructive list, JSON log line (ts, server, tool, redacted args, seconds, is_error). Denial = `tool_result` with `is_error: true` and an instructive message. On an unexpected exception send the model only the exception type; log the full text (content team advice, not a documented rule).
 
 **Alternatives.** Messages API MCP connector (beta `mcp-client-2025-11-20`): tools only, public `https://` server, no stdio, not ZDR-eligible; `mcp_servers` + `{"type":"mcp_toolset","mcp_server_name":...}`; allowlist via `default_config.enabled: false` + per-tool `enabled: true`. Agent SDK: `ClaudeAgentOptions(mcp_servers=..., allowed_tools=["mcp__github__*"])`; a failed server does not raise, check `init` status. Pick: connector for remote tools-only, Agent SDK for Claude Code's loop, own client for stdio, resources, prompts, elicitation, custom approval.
 

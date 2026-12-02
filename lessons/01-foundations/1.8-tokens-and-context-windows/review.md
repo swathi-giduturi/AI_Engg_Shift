@@ -1,6 +1,23 @@
 # Review — 1.8 Tokens and context windows
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 5, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 1
+- Open items: 5 (Blockers: 0)
+- New problems from the fixes: none. Item 1 (Should fix) is closed. In resources.md fact 43 the 1,024 group is now 'Opus 4.8, Sonnet 5, Sonnet 4.6', with a note that the page gives no minimum for Sonnet 4.5 (its pricing row says 'retired, except on Amazon Bedrock'). lesson.md section 3.13 (line 251) matches. I re-opened https://platform.claude.com/docs/en/build-with-claude/prompt-caching and it matched: 1,024 tokens for Opus 4.8, Sonnet 5, Sonnet 4.6, Opus 4.1, Opus 4 and Sonnet 4; 512, 2,048 and 4,096 groups as the files state; Sonnet 4.5 only in the pricing table. No other file repeats the old Sonnet 4.5 / 1,024 claim (the cheatsheet has none).
+
+### Open items
+
+1. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/01-foundations/1.8-tokens-and-context-windows/lesson.md: Section 5, line 399, still says 'Three short scripts... All three read the key from the environment'. Section 5 has eight examples, and Examples 5 to 7 run offline with no key. This was left alone on purpose because it is Minor. FIX: Replace it with: 'Eight short scripts. Each one stands alone. Examples 1 to 4 and 8 call the API and read the key from the environment, as in 1.6, and never print it. Examples 5 to 7 are offline arithmetic and need no key.'
+2. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/01-foundations/1.8-tokens-and-context-windows/lesson.md: Section 6, line 756, still says 'Not verified: exactly what the model sees in place of cleared content'. The context-editing page says cleared results are replaced with placeholder text. resources.md fact 60 also leaves out the clear_at_least and exclude_tools defaults (None) and the rule for the clear_thinking keep default. Left alone on purpose because it is Minor. FIX: Add the placeholder-text statement and those defaults to fact 60, with the URL. Change the lesson bullet to: 'Cleared tool results are replaced with placeholder text telling Claude they were removed (the page does not give the exact text).'
+3. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/01-foundations/1.8-tokens-and-context-windows/quiz.md: Line 3 still says '10 questions, from easy to hard'. The quiz has 17 questions in two blocks. Left alone on purpose because it is Minor. FIX: Change it to: '17 questions in two blocks: questions 1 to 10 (pass mark 8 of 10) and the added questions 11 to 17 (pass mark 5 of 7).'
+4. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/01-foundations/1.8-tokens-and-context-windows/resources.md: Five cited pages have no row in the Section 5 Resources table: prompt-caching, prompting best practices (long context), reduce-latency, the glossary and the tiktoken README. Left alone on purpose because it is Minor. FIX: Add a row for each page with link, what it covers, prerequisites, time and an Essential/Optional label (prompt-caching: Essential, 20 min; the other four: Optional).
+5. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/01-foundations/1.8-tokens-and-context-windows/review.md: The review record is out of date. The current block does not mark the earlier round-3 items 1, 3 and 4 as closed. After this round it also still lists item 1 (Sonnet 4.5 minimum) as open, but that item is now fixed. Left alone on purpose because it is Minor. FIX: Mark the earlier items and this round's item 1 as closed, and update the counts ('Open items: 5, all Minor').
+
+## History
+
+### deepening pass, 2026-11-27 (superseded)
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3
@@ -68,8 +85,6 @@ I checked code-check.md. It had no failures in lesson.md, so I changed no code. 
 - **Code-check fix:** the `common.py` block in lab Step 0 is now outside the list, so copying it gives no `IndentationError`. I also added a note to debug.md that the `...` in the scenario 1 traceback is abbreviated.
 
 I could not run any code. Grep was disabled, so I read DEPTH_AUDIT.md in full instead. lesson.md and resources.md already covered every 1.8 audit bullet, so I changed only the practice files. The real compaction block shape and the `tiktoken` install and network behaviour are not in the sources, so those steps use stand-ins and say so.
-
-## History
 
 ## Current status (deepening pass, 2026-11-27)
 

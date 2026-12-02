@@ -285,7 +285,7 @@ Every field of `SearchCall`, `RefundCall` and `Message`, including the `kind` ta
 - Success from `parse_message`: `{'ok': True, 'message': <dict>}`. Build the dict with `model_dump(mode='json', by_alias=True)`.
 - Success from `parse_calls`: `{'ok': True, 'calls': <list of dicts>}`.
 - Failure from either: `{'ok': False, 'errors': [...]}`. Each entry is a dict with exactly three keys: `path`, `type` and `msg`. Nothing else, so the rejected input is never echoed.
-- `path` is the location as one string. Strings are joined with dots and list indexes go in brackets: `calls[1].order_id`. Write a small helper for it. It must not crash on ints and must cope with an empty location.
+- `path` is the location as one string. Strings are joined with dots and list indexes go in brackets: `calls[1].refund.order_id`. Because `calls` is a discriminated union, the location of an error inside a member includes the tag name (the Pydantic Unions page shows `pet.dog.barks`). This is expected; record what you see. Write a small helper for it. It must not crash on ints and must cope with an empty location.
 - `type` is the error's `type`. Branch on types in the check script, never on message text.
 - Catch `ValidationError` only.
 - `parse_calls` must reuse `CALLS_ADAPTER`. It must not build a new adapter on each call. For this part, turn the JSON text into Python with `json.loads` and call `CALLS_ADAPTER.validate_python(...)`.
@@ -436,7 +436,7 @@ python check_calls.py    # Part B
 If a line says `FAIL`:
 
 - The error list is empty or `ok` is `None`: read `out['errors'][0]['type']`. Something starting `CRASHED` means an exception escaped your function.
-- 2a to 2l and 3a: print `send(...)` for that input and read each `path` and `type`. A path such as `calls.1.order_id` instead of `calls[1].order_id` means your helper joins ints as text.
+- 2a to 2l and 3a: print `send(...)` for that input and read each `path` and `type`. A path such as `calls.1.refund.order_id` instead of `calls[1].refund.order_id` means your helper joins ints as text.
 - 5a: the schema for a union may be laid out differently from what the kit assumes. Print `list(schema['$defs'])`. The Pydantic JSON Schema page does not cover discriminated unions, so if the member models sit somewhere else, adjust the kit to the real layout and say so in your notes. A property with no description is still your fault.
 
 ### Your own tests

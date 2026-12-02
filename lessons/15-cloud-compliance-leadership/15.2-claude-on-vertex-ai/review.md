@@ -1,6 +1,34 @@
 # Review — 15.2 Claude on Google Cloud Vertex AI
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 5, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 3
+- Open items: 7 (Blockers: 0)
+- New problems from the fixes: 1. [Minor] The lab and lesson now disagree. In lab.md, step 19's 'Why this step exists' says the lesson's count-tokens, Data Access audit log, inference metadata logging and caching snippets say 'you will run and verify it in the lab'. But lesson.md labels those same snippets 'not exercised in the lab': section 3.15 at line 349, Part 5 count tokens at line 697, Part 8 at line 758 and Part 7 at line 773. Part 8 is the clearest case: lab 19c sends exactly that per-model body. Section 3.15 (lab 19b) and Part 5 (lab 19a) are also exercised in a near form. A learner reading the lesson is never pointed to step 19. Fix: for Part 8, section 3.15 and Part 5, change the line to 'Not run by the content team — you will run and verify it in lab step 19 (19c / 19b / 19a)'. Keep 'not exercised' only for Part 7's top-level/1h/thinking body, which 19d does not send, or point Part 7 to 19d for the usage fields. Also reword the step 19 intro so it matches the lesson.
+
+2. [Minor] In resources.md section 5, the fix for item 3 asked for the audit pages to be marked Essential. The new 'Enable Data Access audit logs' row (configure-data-access) is marked Optional, even though lab 19b depends on it. Fix: change that row's Level to Essential.
+
+Checked against the live pages:
+- audit-logging (https://docs.cloud.google.com/vertex-ai/docs/general/audit-logging): matched. Six RawPredict methods, including directRawPredict and streamDirectRawPredict, and off by default.
+- configure-data-access (https://docs.cloud.google.com/logging/docs/audit/configure-data-access): matched. Console steps, roles/logging.privateLogViewer with roles/editor not enough, setIamPolicy replaces the whole policy, and possible charges.
+- inference-metadata-logging (https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/inference-metadata-logging): matched. Per-model v1beta1 body with updateMask, the replace-without-mask behaviour, the inference_request log name, 12 seconds to 5 minutes for entries, the irreversible _Default bucket upgrade, and countTokens not logged.
+
+No new Blocker found.
+
+### Open items
+
+1. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/15-cloud-compliance-leadership/15.2-claude-on-vertex-ai/lesson.md: Section 5: Part 8 (inference metadata logging, line ~750) still comes before Part 7 (caching and thinking, line ~762), so the parts are out of order. FIX: Swap Parts 7 and 8, or renumber them to match their position, and update the cross-references in sections 3.11 and 3.15.
+2. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/15-cloud-compliance-leadership/15.2-claude-on-vertex-ai/lesson.md: Section 5 Part 6 (request-response logging, BigQuery storage) and Part 8 (inference metadata logging, Cloud Logging charges, console path permanently upgrades the _Default bucket) still have no cost note next to the commands. Lab 19c now has one, but the lesson does not. FIX: Add a one-line cost note above each block. For Part 8, add that the console path upgrades the _Default bucket and this cannot be undone.
+3. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/15-cloud-compliance-leadership/15.2-claude-on-vertex-ai/lesson.md: Section 5 Part 1, line 528, still imports AnthropicBedrockMantle and AnthropicVertex at module top level. Lab step 4 and the exercise import inside each branch. FIX: Move each import into its own branch, as lab step 4 does.
+4. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/15-cloud-compliance-leadership/15.2-claude-on-vertex-ai/solution.md: Part 3, Fault 2, 'Output after the fix' block shows 'model: claude-sonnet-5-5'. With Fault 1 still unfixed, the line would read 'anthropic.claude-sonnet-5-5', and the Fault 3 web-search line would also still print. FIX: Show the real interim output, or remove the block and rely on 'Expected output after all three fixes'.
+5. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/15-cloud-compliance-leadership/15.2-claude-on-vertex-ai/debug.md: Part 1 names the exact lesson sections (3.6, 3.7, 3.8). Symptom 3 adds that a teammate was told to give up on web search. Together these nearly give away the diagnosis. FIX: Point to 'lesson sections 3 and 8' without sub-numbers, and cut Symptom 3 down to the observation alone.
+6. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/15-cloud-compliance-leadership/15.2-claude-on-vertex-ai/lesson.md: Section 6 three-route table: the Bedrock 'Who sets quotas' cell does not say who sets quotas, and the Bedrock 'Billing' cell has no page source. The note under the table still calls the direct route's features 'inferred'. Same issue in solution.md Part 2. FIX: Rewrite the quota cell as 'AWS enforces limits; default 2M input TPM (bedrock page)' and cite the bedrock page for billing. Record the API overview's list of direct-route APIs as a fact, and replace 'inferred' with a sourced statement for those features.
+7. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/15-cloud-compliance-leadership/15.2-claude-on-vertex-ai/quiz.md: A16 tells the learner to 'use a regional endpoint' for batch. Fact 48 says only that the global endpoint is not supported. FIX: Change it to 'use a non-global endpoint (the global endpoint is not supported for partner-model batch), with the job and its BigQuery table in the same region'.
+
+## History
+
+### deepening pass, 2026-11-27 (superseded)
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3
@@ -87,7 +115,6 @@ Gaps:
 - Lab steps 12-17 were referenced in lab.md but missing, so I added them.
 - Unverified in the new text: the SDK error's `status_code` attribute and forced `tool_choice`. Lab step 18 tests both.
 
-## History
 
 
 - Status: PASS with minor items

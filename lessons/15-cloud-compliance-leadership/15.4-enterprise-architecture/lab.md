@@ -542,7 +542,7 @@ rate-limited twice then ok: ok after 3 attempt(s)
 spend cap first: gave up after 1 attempt(s): STOP
 ```
 
-**Why:** three different 429s need three different reactions. The spend-cap 429 has no `retry-after` header, and SDK retries fail until the month turns, so a generic "retry on 429" loop would spin for weeks (common mistake 15). The 404 line is the retired-model case (mistake 14). Note what the script does not do: it does not sleep, because the point is the decision. The real SDK already retries a failed request up to two times by default, so your own loop should add decisions, not a second blind retry layer.
+**Why:** three different 429s need three different reactions. The spend-cap 429 has no `retry-after` header, and SDK retries fail until access resumes (the 1st at 00:00 UTC, or sooner after a tier increase requested by a person), so a generic "retry on 429" loop would spin for days or weeks (common mistake 15). Stop retrying and alert. The 404 line is the retired-model case (mistake 14). Note what the script does not do: it does not sleep, because the point is the decision. The real SDK already retries a failed request up to two times by default, so your own loop should add decisions, not a second blind retry layer.
 
 ### Step 14. A cutoff that closes again
 

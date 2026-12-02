@@ -1,6 +1,23 @@
 # Review — 8.8 Agent-driven retrieval: giving the agent a search tool instead of a fixed pipeline
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 5, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 1
+- Open items: 5 (Blockers: 0)
+- New problems from the fixes: none
+
+### Open items
+
+1. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/08-context-memory-rag/8.8-agentic-retrieval/lesson.md: Section 4, step 8 (line 349) still says the run ends in one of only two ways: success or a cap. It leaves out error_during_execution and the connection or process failure that ends with an exception and no ResultMessage, which section 3.7 and the agent-loop page both describe. FIX: Reword step 8 to list success, the caps (error_max_turns, error_max_budget_usd), error_during_execution, and an exception with no ResultMessage on a connection or process failure (see 3.7). Cite agent-loop.
+2. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/08-context-memory-rag/8.8-agentic-retrieval/lab.md: Step 1 GOLDEN set and Step 5: every 'multi' question is a compound question that independent searches can answer. The learner never sees a real two-hop chain, where the answer to search 1 is needed to write query 2, or the typical failure of stopping after hop 1. FIX: Add one two-hop item, for example the chunk 'Order 4411 contained the Model X laptop' with a warranty question about order 4411. In step 5, have the learner check in SEARCH_LOG whether query 2 used a fact from result 1.
+3. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/08-context-memory-rag/8.8-agentic-retrieval/lesson.md: Section 3.10, 'Clarify' bullet: it does not say how to keep only the AskUserQuestion built-in (tools=["AskUserQuestion"], fact 27). It also does not say that how a headless single-shot query() run answers the question was not verified. FIX: Add one sentence on tools=["AskUserQuestion"] (fact 27), and say that clarify is a design to test, not a recipe, because headless answer delivery was not verified.
+4. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/08-context-memory-rag/8.8-agentic-retrieval/solution.md: Part 1, '`run_once` and the row (R3)', third bullet (line 215) still hedges with 'If your SDK version does that...'. Lesson 3.7 now cites the agent-loop page, which documents that a single-shot query() yields the error result and then raises. FIX: Say that the agent-loop page documents that a single-shot query() yields the error ResultMessage and then raises (for example 'Reached maximum number of turns'), and tell the learner to confirm this on their installed version.
+5. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/08-context-memory-rag/8.8-agentic-retrieval/lesson.md: Section 3.7, agent-loop paragraph: it leaves out the page's caveat that after a session crash the final error_during_execution result may have zeroed cost fields and a null stop_reason. A learner could then average those zero costs as real. FIX: Add: 'After a session crash the final error_during_execution result may carry zeroed cost fields and stop_reason null (agent-loop), so do not average those costs as real.'
+
+## History
+
+### deepening pass, 2026-11-27 (superseded)
 
 - Status: PASS with minor items
 - Review rounds: 3
@@ -61,7 +78,6 @@ code-check.md and CODE_CHECK.md: I read only code-check.md, which lists no failu
 
 lesson.md Part 4 uses topics like `"shipping"` with `startswith` on `ship-01` chunk ids. That never matches. I did not edit lesson.md; the lab works around it.
 
-## History
 
 ## Current status (deepening pass, 2026-11-27)
 

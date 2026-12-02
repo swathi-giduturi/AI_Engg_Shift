@@ -131,7 +131,7 @@ These expect trade-offs, failure modes and honesty about what is documented and 
 - The fix, in layers: mark each tool read-only or write and auto-retry only read-only ones. For a write tool, use a business key built from every field that makes two writes different; the `tool_use` id only catches a replay of the same block, because a model re-issue arrives with a new id (the id alone is fine for read-only or harmless tools). Store results of completed calls and return the stored result on a repeat. Pass the key to the downstream service so it ignores repeats. Do not retry a write after a timeout unless it is idempotent.
 - The replay rule: a `tool_use` with a stored `tool_result` must not run again. One with none is the only candidate for a re-run, and if it timed out, treat it as unknown and ask the service first.
 - The trap in the key: a fresh random key per call defeats the whole mechanism. The key must be stable across repeats.
-- Checkpoint design: write after every completed turn, as plain JSON, via a temporary file and rename so a crash never leaves half a file. State what is stored: messages, turn counter, token totals, completed tool-call ids.
+- Checkpoint design: write after every completed turn, as plain JSON, via a temporary file and rename so a crash never leaves half a file. State what is stored: messages, turn counter, token totals, and the done store of completed write results, keyed by `tool_key` (a business key for writes, the block id for other tools). The replay check is `tool_key(block) in done`, not `block.id in done`.
 - A checkpoint cannot protect a side effect it did not record. Name that limit.
 - Mention what you would add: an alert on the same `tool_use` id executed twice, and a test that replays a transcript.
 

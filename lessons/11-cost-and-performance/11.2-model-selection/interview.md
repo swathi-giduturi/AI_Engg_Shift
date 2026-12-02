@@ -127,7 +127,7 @@ Answer each one aloud, in about two minutes, before you read the notes. Use your
 - Fixes the docs give: keep `tool_choice` as `auto` with `strict: true`, or use structured outputs, and say in the prompt when the tool applies.
 - Prevention: read the Models API `capabilities` for effort levels and thinking types before the swap, keep a separate test for forced `tool_choice` because the object has no key for it, and lint the request in a pre-swap test.
 - Direction matters: a swap down from Sonnet to Haiku does not break forced `tool_choice`, and a swap up does.
-- Admit the unknowns: whether forced `tool_choice` works with Haiku 5.5 thinking on was not found in the docs, and models change, so re-check at each release.
+- Admit the remaining caveat: the advisor page says adaptive thinking supports forced tool use (and that forcing it with `thinking: {type: "enabled"}` returns a 400), but no page names Haiku 5.5 with both together, so confirm with a real call. Models change, so re-check at each release.
 
 **A common weak answer:** "Retry it or catch the exception." A 400 is a request error and a retry gives the same error. It misses the per-model rules and the pre-flight check.
 

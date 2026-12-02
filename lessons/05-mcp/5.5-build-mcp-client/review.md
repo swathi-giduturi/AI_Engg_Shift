@@ -1,6 +1,24 @@
 # Review — 5.5 Build an MCP client
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 5, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 1
+- Open items: 6 (Blockers: 0)
+- New problems from the fixes: Two small inconsistencies, both Minor. (1) /Users/coschool/Documents/Agentic_AI_engg/lessons/05-mcp/5.5-build-mcp-client/resources.md line 455 (section 7a) still says 'The lesson.md guarded_call code needs this change; that file is outside the researcher's scope'. The lesson has now made the change, so this note is stale. (2) /Users/coschool/Documents/Agentic_AI_engg/lessons/05-mcp/5.5-build-mcp-client/lesson.md line 851 points to 'resources.md section 7', but the advice is in subsection 7a. Otherwise the fix matches the rest of the topic: lesson.md line 835 now sends only the exception type, the same as lab step 16 (line 1310) and solution C.1 (line 499). The bullet is labelled as team advice and says the prototype does not log the error text yet. No contradiction was introduced.
+
+### Open items
+
+1. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/05-mcp/5.5-build-mcp-client/lesson.md: Section 8 mistake 6 ('do not start a second server while a session is active') and Section 7 'When not to write your own client' bullet 3 ('When you cannot trust the server or the command') cite plain [build-client]. That advice comes only from the page's Rust section (resources facts 23, 31). Section 6 already labels the same advice 'Rust section'. FIX: Add 'Rust section' to both citations, to match Section 6.
+2. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/05-mcp/5.5-build-mcp-client/lesson.md: Section 5 Part 2, CLAUDE_NAME bullet: the Anthropic regex ^[a-zA-Z0-9_-]{1,128}$ is cited to [spec-tools]. The MCP spec page does not state Anthropic's rule; define-tools does (resources fact 17). FIX: Cite https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools for the regex. Keep spec-tools only for 'MCP names may contain a dot'.
+3. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/05-mcp/5.5-build-mcp-client/lesson.md: Section 10 'Not verified' bullets 1-3, the last SDK bullet in 3.14, mistake 11 and the Part 6 notes (line 850) are stale. code-check.md (2026-11-27) ran lab steps 11-20 and observed `MCPError: Request 'tools/call' timed out` when read_timeout_seconds expired. FIX: Add one line recording the observed MCPError with mcp 2.3.0, labelled as an observation and not a documented guarantee. Say that the lab step 11-20 blocks were run. Keep 'docs do not name the exception'.
+4. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/05-mcp/5.5-build-mcp-client/lab.md: The per-step 'not run' wording in Step 3 and Step 14 ('Mind the limits') understates what was checked: code-check.md shows these blocks were run and matched. FIX: Keep the header 'not run' line. Change the per-step wording to 'a team code check ran this with mcp 2.3.0; your version may differ'.
+5. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/05-mcp/5.5-build-mcp-client/solution.md: C.3, first paragraph, presents 'an empty tool_result looks like a bug' as if an empty result were wrong, with no source. The handle-tool-calls page shows an empty tool_result as valid. FIX: Reword: 'The API accepts an empty tool_result (handle-tool-calls shows one), but this client adds a sentence so the model knows a call ran and what was dropped (team advice).'
+6. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/05-mcp/5.5-build-mcp-client/review.md: The status record is stale. The old items 2 and 6 are resolved but still shown as open in History, and item 4 has not been narrowed to the two remaining citations. FIX: After this round, mark old item 2 resolved, narrow item 4 to the two citations, close item 6, and record that current item 1 is closed.
+
+## History
+
+### deepening pass, 2026-11-27 (superseded)
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3
@@ -87,7 +105,6 @@ Could not verify:
 - Behaviour of `list_resources` and `listen` on the fallback server.
 - A real server that returns `input_required`.
 
-## History
 
 - Status: USABLE (items open, no blockers). Updated after round 4 (deepening fixes, 2026-11-27).
 - Review rounds: 4 (round 4 applied fixes only; no new independent review)

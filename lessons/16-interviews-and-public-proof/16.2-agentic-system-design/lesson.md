@@ -792,23 +792,23 @@ The table in Step 5 only says how to detect. A senior answer also says what you 
 | Runaway cost | Tokens per run and per tenant. | `max_turns`, `max_tokens`, workspace limits, per-tenant daily token budget (advice) (4.6). |
 | Repeated side effect after retry | Duplicate action in logs. | Idempotency key per step (advice) (4.7). |
 
-### Step 6 — A second worked prompt: enterprise knowledge agent (added 2026-11, deepening)
+### Step 6 — A second worked prompt: overnight contract-review agent (added 2026-11, deepening; prompt changed after review)
 
-This answer is written by the content team to show the method on a different problem. It is not from a source and nobody has built it. Numbers marked *assumed* are made up. Label: **learning prototype**.
+This answer is written by the content team to show the method on a different problem. It is not from a source and nobody has built it. Numbers marked *assumed* are made up. Label: **learning prototype**. This prompt is not used in the exercise or the lab, so working through it does not give away their answers. Apply the same method to those prompts yourself.
 
-**Clarify.** Who asks (staff)? What is one finished task (an answer with sources)? How big is the knowledge base: assume 150,000 tokens, about 400 pages *(assumed)*. Who may see which documents? How stale may an answer be? Are the 5,000 questions a day *(assumed)* answered live?
+**Clarify.** What is one finished task (a list of flagged clauses, each with a quote from the contract and a short reason)? What may it do without a person? Assume: read and flag only; a lawyer decides. Who is waiting: assume nobody, because lawyers read the results next morning *(assumed)*. How big is one contract: assume 60,000 tokens *(assumed)*. How many a day: 300 *(assumed)*. What is sensitive: client contracts, so ask whether the data must be Zero Data Retention (ZDR) eligible.
 
-**The decision that follows.** If the base stays under 200,000 tokens, Anthropic's own advice is to put it all in the prompt and skip RAG. ([contextual-retrieval](https://www.anthropic.com/news/contextual-retrieval)) Compare, with Sonnet 5.5 ($2 per MTok input, cache reads at 0.05x = $0.10 per MTok):
+**The decision that follows.** Nobody waits, so the work suits Message Batches: 50 percent discount on input and output tokens, most batches finish within 1 hour, expiry at 24 hours. ([batch-processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing)) Compare, with Sonnet 5.5 ($2 / $10 per MTok), assuming 1,500 output tokens per contract:
 
-- Whole base in the prompt, uncached: 150,000 x 2 / 1e6 = $0.30 per question. With cache reads: 150,000 x 0.10 / 1e6 = $0.015 per question, plus the write cost on a miss. The cache lasts 5 minutes by default and refreshes on each hit. ([pricing](https://platform.claude.com/docs/en/about-claude/pricing), [prompt-caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching))
-- RAG with 20 chunks of about 800 tokens: about 16,000 input tokens plus the question, about 17,000 input and 500 output. Cost: 17,000 x 2 / 1e6 + 500 x 10 / 1e6 = $0.034 + $0.005 = $0.039 per question, about $195 a day at 5,000 questions.
-- So with a warm cache the full-prompt design looks cheaper here, on assumed numbers. But the ACL question changes it: if people may see only some documents, one shared cached prompt cannot serve everyone, and filtering retrieved chunks can. (ACL filtering was not verified in any page; this is the reasoning to say aloud, content team's.) Also ITPM: cache reads do not count toward it, so caching helps throughput too. ([rate-limits](https://platform.claude.com/docs/en/api/rate-limits))
+- Live calls: 60,000 x 2 / 1e6 + 1,500 x 10 / 1e6 = $0.12 + $0.015 = $0.135 per contract, about $40.50 a day at 300. ([pricing](https://platform.claude.com/docs/en/about-claude/pricing))
+- Batch: half of that, about $0.0675 per contract, about $20.25 a day (content team's arithmetic from the 50 percent discount).
+- The catch: Batch is not ZDR eligible and keeps data for 29 days. ([batch-processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing), [api-and-data-retention](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention)) If the clients' contracts require ZDR, the cheaper path is closed and live calls are the answer. This is a trade-off to say aloud.
 
-**Sketch if RAG is chosen.** Gateway auth, then query, then hybrid retrieval (contextual embeddings plus contextual BM25), top 150, rerank, top 20 into the model, answer with citations (a CitationAgent-style step), post-LLM guardrail, observability. Keep the prompt prefix stable for caching.
+**Sketch.** Upload queue, then PII and safety layer, then a batch builder (one request per contract, a unique `custom_id` per request), then a results collector, post-LLM guardrail (every flagged clause must quote text that really appears in the contract), then a lawyer's review queue, with observability around all of it. A single call per contract is a workflow (predefined code path), not an agent. Say you would start there. ([building-effective-agents](https://www.anthropic.com/engineering/building-effective-agents))
 
-**Deep dive.** Retrieval quality: 5.7 percent baseline top-20 failure down to 1.9 percent with the full pipeline, on one vendor's data, so measure on your own questions. ([contextual-retrieval](https://www.anthropic.com/news/contextual-retrieval))
+**Deep dive.** Batch limits: a unique `custom_id` matching `^[a-zA-Z0-9_-]{1,64}$`, no `stream`, no `fallbacks`, and results available 29 days after creation, so store them yourself. ([batch-processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing)) If many contracts share a long instruction block, the page suggests the 1-hour cache for shared context in batches. Discounts and multipliers combine.
 
-**Failures and answers.** Stale document: ask the freshness requirement, then decide re-index timing. Leak across departments: ACL filter on retrieval plus a cross-user test. Injection inside a retrieved document: treat retrieved text as untrusted; the agent has only read tools, no egress beyond the proxy. (Content team's advice.)
+**Failures and answers.** A contract is longer than the window: split it (content team's advice; no page was opened on splitting strategy). Batch expires after 24 hours: re-submit the missing `custom_id`s and alert. Injection inside a contract: treat the contract text as untrusted; the model has no tools and no egress. A made-up quote: the guardrail check above, plus the lawyer's review. (Content team's advice.)
 
 ### Step 7 — A third worked prompt: a refund agent that changes things (added 2026-11, deepening)
 

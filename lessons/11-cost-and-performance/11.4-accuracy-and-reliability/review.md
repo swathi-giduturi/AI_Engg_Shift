@@ -1,6 +1,23 @@
 # Review — 11.4 Improving accuracy and reliability from evaluation results: prompt and tool-description fixes, retries, fallbacks
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 5, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 2
+- Open items: 5 (Blockers: 0)
+- New problems from the fixes: none. Item 1 is closed: lesson.md line 1120 and interview.md Q6 now describe ONE retry layer, and the retry budget attaches to that one layer. This matches 4b step 2, Sample 6c and failure mode 5. Item 2 is closed: lesson.md 3.6b (lines 266-268), resources.md fact 56 and section 7, cheatsheet line 153 and interview line 153 now give the ramp-limit mechanism. They also say RampedLimiter is only a concurrency stand-in, tell the learner to read the step from the error message, and add the failure mode for trials of mixed token sizes. I reopened https://platform.claude.com/docs/en/api/rate-limits, and every quoted sentence matches the page word for word. The old 'page does not define how big a step is' wording is gone from all files.
+
+### Open items
+
+1. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/11-cost-and-performance/11.4-accuracy-and-reliability/resources.md: Section K, fact 80 does not record the handle-errors statement that the connection branch 'might not catch' a mid-stream connection drop, which lab.md Step 22 quotes. Only lab.md contains 'might not catch'. FIX: Add to fact 80: handle-errors says 'No error event arrives, and the connection branch in Catch errors by kind might not catch the error. To find what does, see SDK error types.'
+2. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/11-cost-and-performance/11.4-accuracy-and-reliability/code-check.md: The 'Deepening run (2026-11-27)' record is out of date. It lists 8 reliability.py subcommands but leaves out 'budget' (Step 21) and 'stream' (Step 22). Lesson Sample 6i, and Sample 6a run with the budget argument, have never been executed. FIX: Re-run the code check on reliability.py budget and stream, on lesson 6i, and on 6a with the budget argument. Then update the counts table.
+3. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/11-cost-and-performance/11.4-accuracy-and-reliability/lesson.md: Four 3.6b subheadings are missing the exact '(added 2026-11, deepening)' marker: Idempotency (line 283), Retrying on invalid model output, Stop reasons are successes, and Streaming error handling. The cheatsheet.md 8b heading is also missing it. FIX: Append '(added 2026-11, deepening)' to the four lesson subheadings and to the cheatsheet 8b heading.
+4. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/11-cost-and-performance/11.4-accuracy-and-reliability/lesson.md: Line 200, in the 504 bullet: 'For long requests, use streaming.' Streaming is used here before the lesson defines it. FIX: Add a short definition at this first use: 'streaming (the reply arrives in pieces while it is generated; see Streaming error handling below)'.
+5. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/11-cost-and-performance/11.4-accuracy-and-reliability/lab.md: Step 7b, item 1 (line 497) says 'exactly as in Step 9'. That points forward to a step the learner has not done yet. The original thin ORDER_TOOL is in the Step 0 kit.py. FIX: Change it to 'exactly as in the Step 0 kit.py (description "Gets the status of an order.", no description on order_id)'.
+
+## History
+
+### deepening pass, 2026-11-27 (superseded)
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3
@@ -77,7 +94,6 @@ Limits:
 - code-check.md lists no failures, so I changed no existing code.
 - I did not edit lesson.md or resources.md.
 
-## History
 
 > Note, 2026-11-27: this is an earlier review artifact. The "Could not verify" and "Missing from brief" items below about prompt-wording advice, the rate-limits page and fallbacks for non-refusal failures were closed by the 2026-11-27 deepening (resources.md facts 41 to 64). Only the prompt-caching page is still not opened. Read lesson.md and resources.md for the current state.
 

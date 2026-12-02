@@ -1,6 +1,13 @@
 # Review — 8.4 Vector databases: indexing, filters, updates
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (lesson rewritten for teaching quality, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- What changed: `lesson.md` was rewritten (mental model first, one idea at a time, source labels kept short and inline, deepening material woven in). The previous lesson is in Git history (commit 1a9ee15). The practice files were not rewritten; the lesson ends with a table that maps the old section and sample names they use to the new headings.
+- Review: The second review said REPLACE with no blockers; the final fixes were applied but not re-reviewed. Two independent reviews checked it against the original and the sources; every lost fact they listed was restored.
+- Open items: the final fixes need one more check, and `lab.md`, `quiz.md`, `debug.md` and `solution.md` still use the old section names (the mapping table covers them).
+
+### deepening pass, 2026-11-27 (superseded)
 
 - Status: PASS with minor items
 - Review rounds: 3

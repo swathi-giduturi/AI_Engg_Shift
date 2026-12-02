@@ -754,7 +754,7 @@ c: cleanup
 group: (ValueError('b failed'),)
 ```
 
-`b: cleanup` always comes first. The `a` and `c` lines may swap (`c` before `a`), because the docs do not fix the order in which a group cancels its children. Both orders are correct. The `group:` line comes last.
+`b: cleanup` always comes first. The `a` and `c` lines may swap (`c` before `a`), because the docs do not fix the order in which a group cancels its children. Both orders are acceptable here, and the asyncio docs do not state the order. The `group:` line comes last.
 
 **Why:** `b` fails first, so the group cancels `a` and `c`. Their `finally` blocks run, which is why cleanup belongs in `finally`. The cancelled tasks add no exception to the group, so it holds only the `ValueError`. (Lesson 3.6 and 3.11.)
 
@@ -899,7 +899,11 @@ cancelled by us: [True, False]
 
 **Why:** the results arrive in finish order (`b`, `c`, `a`), not input order. This is the opposite of `gather`. With a timeout, the call raises `TimeoutError` but does **not** cancel the tasks: `a` was still running when you looked (`done()` is `False`), so you had to cancel it yourself. That is common mistake 15.
 
-**Optional, Python 3.13 or newer only.** Replace the first loop with `async for earliest in asyncio.as_completed(tasks): result = await earliest`. On 3.11 or 3.12 this fails (mistake 21); record the error you see.
+**Optional, Python 3.13 or newer only.** Do not edit the first loop: it works on `coros`, and `tasks` does not exist yet there (you would get a `NameError`, which is not the thing to learn). Edit the second loop instead, where `tasks` already exists. Change `for next_done in asyncio.as_completed(tasks, timeout=0.25):` to `async for next_done in asyncio.as_completed(tasks, timeout=0.25):`. (If you want the first loop to use it, first wrap the coroutines: `tasks1 = [asyncio.create_task(c) for c in coros]`, then `async for earliest in asyncio.as_completed(tasks1): result = await earliest`.)
+
+**You should see (3.13 or newer):** the same output as above for the second part: `b done`, then `TimeoutError; finished flags: [False, True]`, then `cancelled by us: [True, False]`. For the wrapped first loop, the finish order is still `b`, `c`, `a`. **Why:** from 3.13 the result of `as_completed` can also be used with `async for`; the `TimeoutError` then comes from the `async for` loop itself. Plain coroutines passed in are wrapped in implicit tasks (resources.md fact 43a).
+
+On 3.11 or 3.12, the `async for` line fails (mistake 21). The error comes from the `async for` itself, not from a `NameError`. Record the exact text you see. The content team has not verified the 3.11/3.12 error wording, so do not expect a specific message.
 
 ---
 

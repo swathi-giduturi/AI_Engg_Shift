@@ -574,7 +574,7 @@ print("lint tests passed")
 - **Direction.** `clean` is fine on Haiku 5.5 and has two errors on Sonnet 5.5, the swap-up trap in lesson 3.14.
 - **Effort limit on the off switches.** `between_tools` and `disabled` work only at `high` or below, so `xhigh` and `max` fail.
 - **Warning vs error.** A missing effort is not rejected by the API. It breaks the experiment, since the defaults differ (mistake 1), so it is a warning.
-- **What the lint cannot know.** (1) Whether forced `tool_choice` works together with Haiku 5.5 thinking: not found in the docs, so the lint says nothing. (2) Anything the Models API `capabilities` object does not report, such as forced `tool_choice`, and organisation-level switches such as an admin turning a server tool off. Also, the lint is only as current as the lesson (2026-11-25). A real call, or the `capabilities` pre-flight, remains the test.
+- **What the lint cannot know.** (1) Whether forced `tool_choice` works together with Haiku 5.5 thinking: the advisor page says adaptive thinking supports forced tool use and that forcing it with `thinking: {type: "enabled"}` returns a 400, and Haiku 5.5 thinking is adaptive by default. No page read names Haiku 5.5 with both together, so the lint does not check it and a real call on Haiku 5.5 is the confirmation. (2) Anything the Models API `capabilities` object does not report, such as forced `tool_choice`, and organisation-level switches such as an admin turning a server tool off. Also, the lint is only as current as the lesson (2026-11-25). A real call, or the `capabilities` pre-flight, remains the test.
 
 ### B4 write-up, key points
 

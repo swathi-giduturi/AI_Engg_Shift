@@ -1,6 +1,21 @@
 # Review — 13.4 Claude Code in a CI pipeline: code review and test generation
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 5, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 2
+- Open items: 3 (Blockers: 0)
+- New problems from the fixes: One Minor problem. In lab.md Step 13 Part B, the 'Why' paragraph (line 759) ends with: 'If the Sample 4 in your lesson shows a limit of 200000, note that it would let the 120KB case through ... use a lower number like the one here.' lesson.md Sample 4 now uses 60000 (lines 622, 626 and 635), so this sentence describes a lesson version that no longer exists and may make the learner think there are two versions of the lesson. Fix: delete that last sentence, or replace it with 'Lesson Sample 4 uses the same 60000 placeholder.' No other contradictions found. The 60000 limit is the same in lesson.md and lab.md, the lab's expected output and arithmetic are correct (40,000 lines x 3 bytes = 120,000 bytes, which is over 60000), and the issue #25662 figures (~120KB / ~41K tokens; '<25K tokens / <75KB diff', an estimate) match the issue page. resources.md 15.13 quotes both pages exactly. I re-opened the cloud-providers page and it contains 'only the three permissions the Claude Code GitHub Action uses' under step '1. Choose a GitHub identity'. resources.md 15.5 now matches the softer caveat in lesson 3.15 and lab Step 17 answer 4.
+
+### Open items
+
+1. [Minor] lesson.md and resources.md: Section 3.16 'Version warning' bullet and resources.md fact 12.9 still list actions/create-github-app-token@v2 and aws-actions/configure-aws-credentials@v4 as outdated contents of the old docs/cloud-providers.md. The official cloud-providers page, re-opened 2026-12-02, uses those same versions in its workflows, so a learner cannot tell what is actually old. Left alone on purpose because it is Minor. FIX: Keep only the old model IDs (anthropic.claude-4-0-sonnet-20250805-v1:0, claude-4-0-sonnet@20250805) in the warning. Either drop the two action versions or say they match the official page.
+2. [Minor] lesson.md and resources.md: Lesson sections 3.5 and 3.14, the Sample 2 dontAsk bullet, and resources fact 15 still leave out the headless page's caveat that 'a mod you installed can still approve some of those calls' under dontAsk. Left alone on purpose because it is Minor. FIX: Add the mod caveat, with its quote, to resources.md fact 15. Add one clause to lesson sections 3.5 and 3.14.
+3. [Minor] lesson.md: Section 3.14 (PreToolUse hook, line 261), section 3.16 (Zero Data Retention, HIPAA configuration, CMEK, line 309) and section 3.17 (TUI, line 361) still use these terms without defining them. Left alone on purpose because it is Minor. FIX: Add a one-line plain-language definition for each term, or say that ZDR and HIPAA are covered in 15.3.
+
+## History
+
+### deepening pass, 2026-11-27 (superseded)
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3
@@ -76,7 +91,6 @@ CODE_CHECK: the code-check.md I read lists no failures. Its exercise and debug c
 
 Not verified: mutmut configuration and its exact output, diff-cover exact numbers, and `@claude` test behaviour. These are marked in the lab as things to observe.
 
-## History
 
 ## Current status (deepening pass, 2026-11-27)
 

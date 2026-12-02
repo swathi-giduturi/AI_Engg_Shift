@@ -1,6 +1,24 @@
 # Review — 2.4 Errors, retries and rate limits
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 5, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 3
+- Open items: 6 (Blockers: 0)
+- New problems from the fixes: No new contradictions. One Minor leftover: cheatsheet.md line 199 still gives the pre-flight call as count_tokens(model=..., messages=[...]).input_tokens, with no tools or system. That is out of step with the fixed lesson 3.16 and Part 10 and with resources fact 60a, which say to pass the same tools and system as the real request. Possible fix: add 'tools=..., system=...' to that line. I re-checked the token-counting page (https://platform.claude.com/docs/en/build-with-claude/token-counting). It matches resources fact 60a and the lesson's quotes: the endpoint accepts system prompts and tools; the Python samples show tools= and system=; 'Token counting supports client tools and the advisor tool. Requests that include other server tools return an error.'; the count is an estimate; counting is free; the Start tier gets 5,000 RPM.
+
+### Open items
+
+1. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/02-claude-api/2.4-errors-retries-rate-limits/quiz.md: Answer 12 presents 'tool_use block id or a business key' as equal choices for a write tool such as send_invoice. Lesson 3.11, and resources.md section 7 as now edited, say a block-id key does not catch a model re-issue, which arrives with a new tool_use id. FIX: Reword: 'for a write tool, build the key from business fields (for example the invoice number); the tool_use id only catches a replay of the same block'.
+2. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/02-claude-api/2.4-errors-retries-rate-limits/lesson.md: Section 6, run_bulk worker() catches only RetriesExhausted and anthropic.APIError. A TimeoutError raised by asyncio.timeout in acall_with_retry escapes and aborts gather. Also, requests_bucket.slow_down is monkey-patched and never restored. FIX: Add 'except TimeoutError as exc: failed[i] = exc' in worker(), restore requests_bucket.slow_down in a finally block, or add a bullet that names both limits.
+3. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/02-claude-api/2.4-errors-retries-rate-limits/lesson.md: Part 5 has the comment 'DEADLINE = 120.0  # seconds for the whole job'. The asyncio.timeout actually bounds one logical call, not the whole job, so the comment mixes two scopes. FIX: Change the comment to 'seconds for all attempts of one call: our choice'. Add a sentence saying that a whole-job deadline wraps the loop or the run_bulk call in its own asyncio.timeout.
+4. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/02-claude-api/2.4-errors-retries-rate-limits/lesson.md: Section 2 lists 1.4 Async as a prerequisite, but the 2.4 row in curriculum/TOPICS.md lists only 2.2 and 1.5. FIX: Add 1.4 to the TOPICS.md row as an optional prerequisite, or mark it 'optional' in section 2.
+5. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/02-claude-api/2.4-errors-retries-rate-limits/lab.md: Step 0, item 7 quotes the section title 'Setting your own spend limit', which is not recorded in resources.md (facts 17 and 42 do not name it). FIX: Record the section name in resources.md fact 17 or 42, or drop the quoted title and cite fact 17.
+6. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/02-claude-api/2.4-errors-retries-rate-limits/lab.md: Step 20 'Why' bullet ('a refusal may carry no details at all in your fake') could suggest that a real refusal may lack stop_details. The refusals page says stop_details is always present, though category and explanation can be null. FIX: Add the quote to resources.md fact 46. In the lab, say the bare case is only defensive coding for the fake.
+
+## History
+
+### deepening pass, 2026-11-27 (superseded)
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3
@@ -62,8 +80,6 @@ Gaps still in the brief: an idempotency key, 402/404 retry rules, the middleware
 - `rubric.md`: new items and gaps.
 - `quiz.md`: questions 11–17.
 - `interview.md`: senior questions 6–9.
-
-## History
 
 ## Current status (deepening pass, 2026-11-27)
 

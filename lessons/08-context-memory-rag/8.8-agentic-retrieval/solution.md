@@ -308,7 +308,7 @@ if isinstance(message, result_type):
         row["exception"] = f"{type(exc).__name__}: {exc}"
 ```
 
-**Proof.** With only the filter removed, `python repro.py 1` still loses the capped row (the raise reaches the batch loop, so `n` is 2 and `capped` is 0). With both parts fixed it prints `rows: 3` and a summary with `n` 3, `capped` 1 and `cost_usd` about 0.0433 (the mean of 0.02, 0.09 and 0.02).
+**Proof.** With only the filter removed, `python repro.py 1` still loses the capped row: `n` is 3, but the capped run is a `no_result` placeholder, so `capped` is 0 and `cost_usd` is 0.02. With both parts fixed it prints `rows: 3` and a summary with `n` 3, `capped` 1 and `cost_usd` about 0.0433 (the mean of 0.02, 0.09 and 0.02).
 
 ## Fault 2: the allowed tool name does not match the real one (common mistake 6)
 

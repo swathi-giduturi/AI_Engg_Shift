@@ -1,6 +1,23 @@
 # Review — 10.2 Secure coding for tools: validating input, unsafe commands and file paths, secrets, safe error messages
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 5, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 2
+- Open items: 5 (Blockers: 0)
+- New problems from the fixes: Minor: the 2026-12-02 re-check made some wording too cautious, and the lesson now disagrees with itself in places. (1) lesson.md 3.19 line 338 and 3.19b mark the OWASP quote 'Ensure that these mounts are mounted in by the orchestrator and never built-in' as unconfirmed. My fetch of the OWASP page today shows it in section 5.1, with 'will leak the secret with the container definition'. (2) lesson.md line 339 and 3.19b line 367 call the restart point unconfirmed. Line 345 still says 'OWASP says a restart alone does not revoke a stolen credential'. Today's fetch shows section 2.4 says 'restarting a client process does not revoke credentials issued by the backing service'. Use that wording and remove the unconfirmed tags. (3) lesson.md 3.18 line 320 says the `mcp.middleware` attribute and the outermost-first order were not seen again. Today's middleware page confirms both ('exposed as mcp.middleware'; 'runs outermost-first, so middleware[0] is the one closest to the wire'), so the caveat can go. resources.md 8c says the same and needs the same change. (4) resources.md facts 74-80 still carry the unconfirmed quotes and the wrong '2.7.3'/'2.7.4' labels. Fact 80b corrects them, but facts 77, 78 and 80 were left as they were, so the brief disagrees with itself. Fix those facts in place. Also: the results of item 2's link check are recorded in resources.md 8c, not in review.md as that item asked. Links I checked today: OWASP Secrets Management, partial match (the 5.1, 5.2, 2.4 and 2.7 text matched; 2.6 has no tamper, timestamp or 'when used' items); SDK middleware page, match; SDK tools page, match on 'Input should be less than or equal to 50', returned as the tool result, with no is_error shown.
+
+### Open items
+
+1. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/10-guardrails-and-security/10.2-secure-tool-coding/lesson.md: Section 3.17 Semgrep bullet (line 312) still says 'Semgrep is described but not practised in this topic. Part 14 and the lab run Bandit, gitleaks and pre-commit only'. The cheatsheet says the same. Both contradict lab.md Step 18 item 2b, which has an optional `semgrep scan scan_demo` run. FIX: Reword 3.17 and the cheatsheet to: 'Semgrep is optional practice only (lab Step 18, item 2b). No rule set is named, so treat any result as unverified.' Or remove item 2b from the lab.
+2. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/10-guardrails-and-security/10.2-secure-tool-coding/lesson.md: Section 6, secrets-manager routine step 5 (line 1414) states as OWASP fact 'who asked, for what system and role ... when it was used ... resist tampering and carry correct timestamps'. Section 3.19b now says not to quote the 'when used' event. The live page (re-checked 2026-12-02) shows section 2.6 lists: access requests, approvals and rejections (requesting identity, target secret, role); creation, rotation and revocation; auth errors and attempts to access expired credentials; and admin actions. Tamper resistance and timestamps appear only as a pointer to the Logging Cheat Sheet. FIX: Rewrite step 5 to use the 2.6 list: access requests, approvals and rejections, with identity, target secret and role; creation, rotation and revocation; attempts to access expired credentials. Say that tamper resistance and timestamps are covered by the OWASP Logging Cheat Sheet, which the page points to.
+3. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/10-guardrails-and-security/10.2-secure-tool-coding/lab.md: Header lines 7 and 11 and line 466 still say 'Steps 10 to 19'. The 'What you have now (Steps 0 to 20)' summary does not mention what Step 20 produces. FIX: Change 'Steps 10 to 19' to 'Steps 10 to 20' in all three places and adjust the time estimate. Add a summary bullet: test_security.py updated for a mounted-file key (9 tests), with a rotation test.
+4. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/10-guardrails-and-security/10.2-secure-tool-coding/lesson.md: Section 5 Setup claims that the four server MUST duties are the same in spec 2025-06-18 and 2026-07-28, but cites only the 2026-07-28 page. FIX: Cite https://modelcontextprotocol.io/specification/2025-06-18/server/tools beside the 2026 link. Add it to section 10 Sources and to the resources.md tables.
+5. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/10-guardrails-and-security/10.2-secure-tool-coding/lab.md: Step 6 id_ok block (around line 1133) still writes set("0123456789") inline. Lesson Part 4 uses a module-level DIGITS constant, so the lab and the lesson use different names for the same code. FIX: Add `DIGITS = set("0123456789")` above get_api_key in lab Step 6 and use `set(ticket_id[2:]) <= DIGITS`.
+
+## History
+
+### deepening pass, 2026-11-27 (superseded)
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3
@@ -62,8 +79,6 @@ Folder: /Users/coschool/Documents/Agentic_AI_engg/lessons/10-guardrails-and-secu
 - rubric.md: Part B must-haves, quality items and gaps.
 - quiz.md: questions 11-18 with answers.
 - interview.md: senior questions 6-9.
-
-## History
 
 ## Current status (deepening pass, 2026-11-27)
 

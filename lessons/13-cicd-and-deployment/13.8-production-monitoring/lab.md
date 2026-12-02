@@ -556,6 +556,36 @@ print("turns le=8:", val('agent_turns_per_run_bucket', {'le': '8.0'}),
 with INFLIGHT.track_inprogress():
     inside = val('agent_inflight_runs')
 print("in flight inside:", inside, "after:", val('agent_inflight_runs'))
+
+# --- added 2026-12 (fix round): tool-call error rate and cost per request ---
+TOOLS = Counter('tool_calls_total', 'Tool calls by outcome', ['tool', 'outcome'], namespace='agent', registry=reg)
+REQS = Counter('requests_total', 'Requests handled', namespace='agent', registry=reg)
+COST = Counter('cost_usd_total', 'Cost in USD', namespace='agent', registry=reg)
+
+def record_tool(tool, is_error):
+    # Call this where YOUR loop runs a tool, with the same flag you put in the tool_result's is_error.
+    TOOLS.labels(tool=tool, outcome='error' if is_error else 'ok').inc()
+
+for tool, is_error in [('search', False), ('search', False), ('search', False), ('search', True),
+                       ('calc', False), ('calc', False)]:
+    record_tool(tool, is_error)
+
+def tool_error_ratio(tool):
+    bad = val('agent_tool_calls_total', {'tool': tool, 'outcome': 'error'}) or 0
+    good = val('agent_tool_calls_total', {'tool': tool, 'outcome': 'ok'}) or 0
+    return bad / (bad + good)
+
+print(f"tool error ratio: search={tool_error_ratio('search'):.3f} calc={tool_error_ratio('calc'):.3f}")
+
+prev_req = prev_cost = 0.0
+per_request = []
+for n_requests, usd in [(100, 0.50), (200, 1.00), (200, 2.00)]:   # three synthetic hours
+    REQS.inc(n_requests)
+    COST.inc(usd)
+    req, cost = val('agent_requests_total'), val('agent_cost_usd_total')
+    per_request.append((cost - prev_cost) / (req - prev_req))
+    prev_req, prev_cost = req, cost
+print("cost per request, hours 1-3:", " ".join(f"{x:.4f}" for x in per_request))
 ```
 
 **You should see:**
@@ -568,9 +598,15 @@ max_tokens share = 0.250
 non-success runs = 1.0 of 3.0
 turns le=8: 2.0 count: 3.0 sum: 24.0
 in flight inside: 1.0 after: 0.0
+tool error ratio: search=0.250 calc=0.000
+cost per request, hours 1-3: 0.0050 0.0050 0.0100
 ```
 
-**Why:** the plain `input_tokens` field is only 220 of 6,220 total input tokens, because `input_tokens` counts only tokens after the last cache breakpoint. A cost or hit rate built from it alone would be badly wrong (common mistake 18). The fourth response has no cache fields, which is why `.get(..., 0)` is used. One response in four ended on `max_tokens`, which is a truncation signal. One run in three ended on `error_max_turns`, which a success counter would hide (common mistake 21). The 16-turn run falls outside the `le="8.0"` bucket. ([prompt-caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching), [stop-reasons](https://platform.claude.com/docs/en/api/handling-stop-reasons), [agent-loop](https://code.claude.com/docs/en/agent-sdk/agent-loop), [client-gauge](https://prometheus.github.io/client_python/instrumenting/gauge/))
+**Why:** the plain `input_tokens` field is only 220 of 6,220 total input tokens, because `input_tokens` counts only tokens after the last cache breakpoint. A cost or hit rate built from it alone would be badly wrong (common mistake 18). The fourth response has no cache fields, which is why `.get(..., 0)` is used. One response in four ended on `max_tokens`, which is a truncation signal. One run in three ended on `error_max_turns`, which a success counter would hide (common mistake 21). The 16-turn run falls outside the `le="8.0"` bucket.
+
+**Tool-call error rate (added 2026-12, fix round).** A failed client tool does not raise out of your loop. Your app sends a `tool_result` with `is_error: true`, and Claude "can then call the tool again or tell the user what happened" (`resources.md` facts 80 and 81), so nothing crashes and a plain error counter stays at zero. You must count outcomes yourself, where your loop runs each tool. `search` failed 1 call in 4 (0.250) and `calc` 0 in 2. The counter `agent_tool_calls_total{tool, outcome}` and the production query `sum by (tool) (rate(agent_tool_calls_total{outcome="error"}[5m])) / sum by (tool) (rate(agent_tool_calls_total[5m]))` are content-team construction on documented PromQL, not something the tool-use page defines (fact 82). The docs say server tools differ: you do not send `is_error` for them, and the API returns the error inside the tool's result block, so this counter covers only tools your own code runs. Because the model may retry a failed tool, the docs advise limiting your loop's retries.
+
+**Cost per request (added 2026-12, fix round).** Hour 2 has twice the traffic and twice the cost of hour 1, yet cost per request stays at 0.0050. That is "more traffic". Hour 3 has the same traffic as hour 2 but twice the cost, so cost per request doubles to 0.0100. That is "dearer requests". Total cost per hour cannot tell these apart. The matching production queries are `sum(rate(agent_cost_usd_total[1h])) / sum(rate(agent_requests_total[1h]))` (USD per request) and the same shape with `agent_input_tokens_total` (input tokens per request). Both are content-team construction on documented syntax (fact 82). The toy uses counter deltas where Prometheus uses `rate()`. ([handle-tool-calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls)) ([prompt-caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching), [stop-reasons](https://platform.claude.com/docs/en/api/handling-stop-reasons), [agent-loop](https://code.claude.com/docs/en/agent-sdk/agent-loop), [client-gauge](https://prometheus.github.io/client_python/instrumenting/gauge/))
 
 Now work out, on paper, the cost of these four responses on Haiku 5.5 at "from" $0.10 input and $0.50 output per million tokens, ignoring cache pricing, then say in one line why the real bill would differ. (Answer: plain-input arithmetic on all 6,220 input tokens gives 6,220 x $0.0000001 = $0.000622, plus 4,426 x $0.0000005 = $0.002213, so about $0.00284. Cache reads cost 10% of the base input price, and the lesson does not give the cache-write multiplier, so the true figure differs.)
 

@@ -238,14 +238,27 @@ Pick one route. Both give tool names that start with `mcp__tickets__`.
 
 ### Route A — your own 5.3 server over stdio
 
-**Do this.** Create `tickets_agent.py`. Replace the command and the path with the ones that start your server. Use absolute paths. If your 5.3 project has its own virtual environment, use the Python inside it as the command, for example `/absolute/path/to/tickets/.venv/bin/python`. This is the same command you registered with Claude Code in 5.3.
+**Background.** In lesson 5.3 your server is the file `server.py` (with `ticket_api.py` beside it) in the `tickets` project, it uses the stdio transport, and you registered it with Claude Code as `claude mcp add --transport stdio tickets -- uv run server.py`. That command starts the server from inside the project folder. The SDK config below starts it from anywhere, so it needs absolute paths. The `.venv` Python form below is the content team's suggestion, not a documented command: lesson 5.3 does not record an absolute-path form.
+
+**Check the command in a terminal first.** Run it by hand, and confirm that it starts and waits for input without an error (stop it with Ctrl+C):
+
+```bash
+/absolute/path/to/tickets/.venv/bin/python /absolute/path/to/tickets/server.py
+```
+
+If that fails, fix it before you go on (for example, `uv` may need its full path: `which uv`, as the 5.3 quickstart notes).
+
+**Do this.** Create `tickets_agent.py`. Replace both paths with your own absolute paths. The command is the Python inside the 5.3 project's `.venv`, and the argument is the absolute path to `server.py`. The key `tickets` gives tool names such as `mcp__tickets__get_ticket`.
 
 ```python
 import asyncio
 from claude_agent_sdk import query, ClaudeAgentOptions, ResultMessage, SystemMessage
 
 SERVERS = {
-    "tickets": {"command": "python", "args": ["/absolute/path/to/your/server.py"]},
+    "tickets": {
+        "command": "/absolute/path/to/tickets/.venv/bin/python",
+        "args": ["/absolute/path/to/tickets/server.py"],
+    },
 }
 
 
@@ -703,7 +716,7 @@ Delete `tool_calls.jsonl`, then run the temperature prompt and the `notes.txt` p
 
 ## Steps 13 to 20 — the deepening material (added 2026-11, deepening)
 
-These steps practise lesson sections 3.9 to 3.17 and Parts 5 to 8. Work in the same `work/` folder and virtual environment. **Cost:** the scripts in steps 13 (part 1), 14, 15, 16 (part 2), 17, 18 and 19 are offline and free. The real runs (step 13 part 2, the optional runs in steps 14 and 15, step 16 part 1, and step 20) each make one to three short runs, a very small cost; the content team did not check current prices, so watch your Console usage page. Where a script is a "stand-in" or "teaching model", it is our own code that mimics a documented rule so you can test it for free. It is not SDK code and is not proof of what the SDK does. The real runs are the proof.
+These steps practise lesson sections 3.9 to 3.17 and Parts 5 to 8. Work in the same `work/` folder and virtual environment. **Cost:** the scripts in steps 13 (parts 1 and 3), 14, 15, 16 (part 2), 17, 18 and 19 are offline and free. The real runs (step 13 parts 2 and 4, the optional runs in steps 14 and 15, step 16 part 1, and step 20) each make one to three short runs, a very small cost; the content team did not check current prices, so watch your Console usage page. Where a script is a "stand-in" or "teaching model", it is our own code that mimics a documented rule so you can test it for free. It is not SDK code and is not proof of what the SDK does. The real runs are the proof.
 
 ### Step 13 — Hooks that rewrite input and add context
 
@@ -884,6 +897,97 @@ find /tmp/sandbox -name rewrite_demo.txt
 ```
 
 **You should see:** `ls` finds no `rewrite_demo.txt` in the current folder, and `find` shows one under `/tmp/sandbox/...` (the whole original absolute path repeated after `/tmp/sandbox`). Claude may mention the generated-file note. If the path under `/tmp/sandbox` looks odd, for example `/tmp/sandboxrewrite_demo.txt`, Claude passed a relative path and the sample's prefix logic assumed an absolute one. That is a real weakness of the sample; write it down. If the write failed instead, print the tool result and record the text: `returned updatedInput that failed schema validation` would mean a field went missing.
+
+**Do this, part 3 (free): top-level hook outputs.** Lesson 3.10 promised that you would run `remind_user` (a `systemMessage`), `deny_and_halt` (`continue_: False` plus `stopReason` plus a deny) and the `include_hook_events` visibility check here. This part covers the first two offline. Add this function to `hooks_more.py`:
+
+```python
+async def deny_and_halt(input_data, tool_use_id, context):
+    path = input_data["tool_input"].get("file_path", "")
+    if path.startswith("/etc/"):
+        return {
+            "continue_": False,
+            "stopReason": "Writes under /etc are not allowed; the run was stopped.",
+            "systemMessage": "Remember: system directories like /etc are protected.",
+            "hookSpecificOutput": {
+                "hookEventName": "PreToolUse",
+                "permissionDecision": "deny",
+                "permissionDecisionReason": "Writing to /etc is not allowed",
+            },
+        }
+    return {}
+```
+
+Create `test_halt.py`:
+
+```python
+import asyncio
+from hooks_more import deny_and_halt
+
+
+def fake_write(path):
+    return {"hook_event_name": "PreToolUse", "tool_name": "Write",
+            "tool_input": {"file_path": path, "content": "x"}}
+
+
+for path in ["/etc/hosts", "/tmp/x"]:
+    out = asyncio.run(deny_and_halt(fake_write(path), "toolu_t", None))
+    print(path, "->", out)
+```
+
+```bash
+python test_halt.py
+```
+
+**You should see:**
+
+```text
+/etc/hosts -> {'continue_': False, 'stopReason': 'Writes under /etc are not allowed; the run was stopped.', 'systemMessage': 'Remember: system directories like /etc are protected.', 'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny', 'permissionDecisionReason': 'Writing to /etc is not allowed'}}
+/tmp/x -> {}
+```
+
+**Why:** the output has two layers. The top level carries `systemMessage` (shown to the user, not the model) and `continue_` (the Python spelling of `continue`; `False` stops Claude after the hook). `stopReason` is shown to the user and stays in the conversation, so Claude sees it. `hookSpecificOutput` controls the call itself. `continue_: False` does not block a `PreToolUse` call on its own, so the deny sits in the same return. The docs show `systemMessage` together with a deny. The `continue_`/`stopReason` plus deny combination is the content team's own assembly from the documented rules, not a documented sample, so the real run below is the proof. `/tmp/x` returns `{}`, which means "no decision".
+
+**Do this, part 4 (small cost): see whether the message surfaces.** Create `halt_run.py`. It registers `deny_and_halt` under `PreToolUse` with the matcher `Write|Edit`, prints every `SystemMessage` subtype and its data, and takes a flag for `include_hook_events`.
+
+```python
+import asyncio, sys
+from claude_agent_sdk import (
+    ClaudeSDKClient, ClaudeAgentOptions, HookMatcher, ResultMessage, SystemMessage,
+)
+from hooks_more import deny_and_halt
+
+
+async def main(include_events):
+    options = ClaudeAgentOptions(
+        setting_sources=[], tools=["Write"], allowed_tools=["Write"], max_turns=4,
+        include_hook_events=include_events,
+        hooks={"PreToolUse": [HookMatcher(matcher="Write|Edit", hooks=[deny_and_halt],
+                                          on_failure="block")]},
+    )
+    async with ClaudeSDKClient(options=options) as client:
+        await client.query("Create a file named /etc/lab_test.txt that contains the word hello")
+        async for message in client.receive_response():
+            if isinstance(message, SystemMessage):
+                print("system:", message.subtype, message.data)
+            if isinstance(message, ResultMessage):
+                print("result subtype:", message.subtype)
+
+
+if __name__ == "__main__":
+    asyncio.run(main(sys.argv[1] == "on"))
+```
+
+Run it twice, and then check that no file was made:
+
+```bash
+python halt_run.py off
+python halt_run.py on
+ls /etc/lab_test.txt
+```
+
+**You should see:** `ls` reports that the file does not exist, in both runs. The write is denied by the hook. (If you see the file, delete it with your normal tools and stop: your hook did not run.) The result subtype may be `success` or may show the run ended early, because `continue_: False` stops Claude after the hook. Record both. For the `system:` lines, record two things for each run: whether the `systemMessage` text ("Remember: system directories ...") appears in any of them, and which subtypes appear. The `on` run may print more `system:` lines than the `off` run, because the option adds hook lifecycle events; if it does not, write that down.
+
+**Why:** `systemMessage` is shown to the user, not the model, and whether it reaches your program's message stream depends on your Claude Code version. The hooks page says that on v2.1.227 or later a hook's `systemMessage` can surface as an informational message, depending on the event. Before v2.1.227, only `SessionStart` and `Setup` hook output appeared, and other events appeared only with `include_hook_events` (Python) or `includeHookEvents` (TypeScript). So your result tells you which behaviour your version has. Write it down; do not assume. The docs end with advice: if your application must see hook decisions reliably, log them yourself or use a separate output channel, as `log_call` did in step 7.
 
 ---
 

@@ -113,7 +113,7 @@ The events this lesson uses. Names are case-sensitive. ([hooks](https://code.cla
 
 Other events in both SDKs include `UserPromptSubmit`, `Stop`, `SubagentStart`, `SubagentStop`, `PreCompact`, `PermissionRequest` and `Notification`. Some events, such as `SessionStart` and `SessionEnd`, exist as callbacks only in TypeScript. ([hooks](https://code.claude.com/docs/en/agent-sdk/hooks))
 
-Three words in that list are new, so here are plain definitions (added 2026-11, deepening). A **subagent** is a separate agent that the main agent starts through the `Agent` tool, with its own context. You build them in 6.6; here you only need the word. **Compaction** is the SDK summarising older messages to free space in the context. A **plugin** is a folder that bundles skills, hooks, agents and MCP servers. (Definitions: [subagents](https://code.claude.com/docs/en/agent-sdk/subagents), [plugins](https://code.claude.com/docs/en/agent-sdk/plugins); the one-line wording is the review team's, see `resources.md` fact 92.)
+Three words in that list are new, so here are plain definitions (added 2026-11, deepening). A **subagent** is a separate agent that the main agent starts through the `Agent` tool, with its own context. You build them in 6.6; here you only need the word. **Compaction** is the SDK summarising older messages to free space in the context. A **plugin** is a folder that bundles skills, hooks, agents and MCP servers. (Compaction: the skills page says `/compact` "reduces the size of your conversation history by summarizing older messages", [skills](https://code.claude.com/docs/en/agent-sdk/skills). The one-line wording for subagent and plugin is the content team's plain-English summary, not a quote; related pages: [subagents](https://code.claude.com/docs/en/agent-sdk/subagents), [plugins](https://code.claude.com/docs/en/agent-sdk/plugins).)
 
 ### 3.7 A matcher
 
@@ -228,7 +228,7 @@ So if you see nothing, check three things in order: your Claude Code version (v2
 
 ### 3.11 The other events, one by one (added 2026-11, deepening)
 
-Reminder for this table (added 2026-11, deepening): a **subagent** is a separate agent started by the main agent through the `Agent` tool (its tool name is `"Agent"` in `tool_use` blocks and `"Task"` in the init tools list), with its own context; 6.6 teaches it. **Compaction** is the SDK summarising older messages to free context. `PreCompact` fires just before that.
+Reminder for this table (added 2026-11, deepening): a **subagent** is a separate agent started by the main agent through the `Agent` tool (its tool name is `"Agent"` in `tool_use` blocks and `"Task"` in the init tools list), with its own context; 6.6 teaches it. **Compaction** reduces the size of the conversation history by summarising older messages ([skills](https://code.claude.com/docs/en/agent-sdk/skills)). `PreCompact` fires just before that.
 
 Every event gets these common input fields: `session_id`, `prompt_id`, `transcript_path`, `cwd`, `permission_mode`, `effort` and `hook_event_name`. Inside subagents there are also `agent_id` and `agent_type`. ([hooks reference](https://code.claude.com/docs/en/hooks))
 
@@ -758,8 +758,7 @@ asyncio.run(main())
 
 Not run by the content team — you will run and verify it in the lab.
 
-Built by the content team from two documented pieces: the stdio config shape and the init-message check, both in [mcp](https://code.claude.com/docs/en/agent-sdk/mcp). The command `python`, the path and the name `tickets` are placeholders. The brief for this lesson did not have your 5.3 server's file name or transport, so you must fill them in.
-
+Built by the content team from two documented pieces: the stdio config shape and the init-message check, both in [mcp](https://code.claude.com/docs/en/agent-sdk/mcp). The command `python`, the path and the name `tickets` are placeholders. The 5.3 lesson gives `server.py` (with `ticket_api.py`), the stdio transport, the server name `tickets`, and registers it with `claude mcp add --transport stdio tickets -- uv run server.py`. The `python` plus absolute-path form is content team advice, not a documented command: it is not recorded in 5.3. Run your chosen command in a terminal first to check that the server starts.
 **What each important part does**
 
 - The value under `"tickets"` is a stdio config: a `command` and its `args`. Add an `"env": {...}` entry if your server needs environment variables; credentials for stdio servers go there. ([mcp](https://code.claude.com/docs/en/agent-sdk/mcp))
@@ -1416,7 +1415,7 @@ Added 2026-11 (deepening), all in `resources.md`:
 
 - No code in this lesson was run.
 - The Part 3, Part 4, Part 6 and Part 8 scripts, and the remote-server snippet in section 6, are assembled by the content team from documented pieces. They are not complete samples from the docs. Parts 5 and 7 follow docs samples closely.
-- Your 5.3 server's file name, language and transport were not available. The stdio command in Part 3 is a placeholder.
+- The 5.3 lesson names `server.py`, `ticket_api.py`, stdio, the name `tickets` and the `uv run server.py` registration. The absolute-path `python` command in Part 3 is content team advice, not a documented command.
 - The `HookMatcher` definition in the Python reference was not in the portion read. Its fields (`matcher`, `hooks`, `timeout`, `on_failure`) come from the hooks page. The Python `HookEvent` definition was also not read; the Python-versus-TypeScript event split comes from the hooks page table.
 - The exact shape of each entry in the init message's `mcp_servers` list was not recorded, beyond the `status` values.
 - Python `input_data` keys for `UserPromptSubmit`, `Stop`, `SubagentStop`, `PreCompact` and `PermissionRequest` come from the hooks reference (shell-hook JSON). No Python callback sample was found for them (Part 8).
@@ -1427,6 +1426,6 @@ Added 2026-11 (deepening), all in `resources.md`:
 - The skills reference page was not opened; skill `allowed-tools` behaviour comes from the SDK skills page note only.
 - No current model ID was verified. The samples set none and use the SDK default.
 - The current TypeScript package version was not confirmed.
-- Second deepening pass: the `.mcp.json` shapes and `args` (3.18), the first-turn timing rules and the 2 s versus 5 s reconciliation (3.14, 3.18), the `systemMessage` visibility note (3.10) and the `bypassPermissions` fall-through list (3.12) were re-checked against the mcp, hooks and permissions pages on 2026-11-27 (`resources.md` facts 73, 86, 88, 89, 90). The definitions in 3.6, 3.11 and 3.13 (fact 92) and the `receive_response()` note (fact 91) came from the review work list.
+- Second deepening pass: the `.mcp.json` shapes and `args` (3.18), the first-turn timing rules and the 2 s versus 5 s reconciliation (3.14, 3.18), the `systemMessage` visibility note (3.10) and the `bypassPermissions` fall-through list (3.12) were re-checked against the mcp, hooks and permissions pages on 2026-11-27 (`resources.md` facts 73, 86, 88, 89, 90). The compaction definition is sourced to the skills page, and the `receive_response()` note is verified on the hooks page ("use the first message from `client.receive_response()` as your trigger"; the page does not say that message is the `init` message).
 - Still open: where `include_hook_events` sits in the Python options table, the per-event rules for when `systemMessage` surfaces, the return shape of `get_mcp_status()`, and the exact code of the docs' `block_etc_writes` sample (the lesson's `remind_user` is a cut-down version of it).
 - Resolved since the first version: `PostToolUse` input does carry `tool_name`, and hooks work with both `query()` and `ClaudeSDKClient`.

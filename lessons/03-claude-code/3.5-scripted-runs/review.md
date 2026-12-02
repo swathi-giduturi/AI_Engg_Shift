@@ -1,6 +1,20 @@
 # Review — 3.5 Scripted runs: running Claude Code with no person at the keyboard (Extended: scheduled runs, verifying work done with nobody watching)
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 5, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 2
+- Open items: 2 (Blockers: 0)
+- New problems from the fixes: One inconsistency became visible after the item 1 fix. It was not caused by an edit. The new scope note in solution.md F.2 (line 731) says that without `--mcp-config`, `--bare` loads no MCP server and `mcp_server_errors` 'would always be empty'. But the Part C fleet runner was not changed. exercise.md C2 (line 648) and the reference `build_command` in solution.md E.1 (lines 569-576) still pass `--bare --strict-mcp-config` with no `--mcp-config`. E.1 still gates on `mcp_server_errors` (line 618), and E.3 (line 679) still presents that gate as the way to catch a skipped MCP server. Read together with F.2, the Part C gate can never fire in a real run. Suggested fix (Should fix): add `--mcp-config` to C2 and E.1 (and to check 2a in exercise.md if it checks the command), or say in E.3 that the gate only matters when `--mcp-config` is passed. The headless page backs this: 'only servers supplied on the command line connect', and `mcp_server_errors` covers '`--mcp-config` entries skipped by config validation'. No other contradictions were found. Verified against the sources: (1) debug.md Part 3 `build_command` now has `--mcp-config ./mcp.json`, Symptom 7 and task step 2 match it, and solution F.2, F.3 (with the EXPECTED_SERVERS check on `mcp_servers`) and F.5 match the headless page, including 'Affected servers are absent from `mcp_servers`'. The fake prints `mcp_servers: []`, so setting EXPECTED_SERVERS=() offline is consistent. (2) The v2.1.265 and v2.1.268 notes in resources.md fact 83, lesson.md 3.14 (lines 359-360) and lab.md step 24 (lines 1045 and 1063) match the CLI reference section 'System prompt flags in resumed conversations' word for word. The '--system-prompt-snapshot requires v2.1.257' note also matches.
+
+### Open items
+
+1. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/03-claude-code/3.5-scripted-runs/lesson.md: Section 5, Part 7b (line 878, 'This one allows the `Read` tool') and lab.md step 23c 'You should see': the example suggests the permission server is what approves Read. The headless page says calls that need no approval in Manual mode, 'such as file reads in your working directories', still run. So a read of auth.py probably never reaches the permission host, and the `if tool_name == "Read"` branch is never tested. Left alone on purpose because it is Minor. FIX: In Part 7b, add a note that reads inside the working directory usually need no approval and so never reach the host. In step 23c, have the learner log each call that `approve` receives, so they can see which requests actually reach it.
+2. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/03-claude-code/3.5-scripted-runs/lesson.md: Section 3.12, line 275: '`system/init` is normally the first event'. The headless page says it is first 'unless startup events precede it', and names two cases: `plugin_install` events when CLAUDE_CODE_SYNC_PLUGIN_INSTALL is set, and hook_started/hook_progress/hook_response events from a SessionStart or Setup hook. Left alone on purpose because it is Minor. FIX: Replace 'normally' with the two named cases and add them to resources.md fact 32. Keep the advice to find init by type and subtype.
+
+## History
+
+### deepening pass, 2026-11-27 (superseded)
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3
@@ -85,7 +99,6 @@ Grep was disabled, so I found the 3.5 audit entry by reading DEPTH_AUDIT.md. It 
 
 Unverified: the stdin line shape for `--input-format stream-json`, the return contract of the `--permission-prompt-tool` MCP tool, and the MCP config file layout. Lab steps 21 to 23 have the learner check what their own version does.
 
-## History
 
 ## Current status (deepening pass, 2026-11-27)
 

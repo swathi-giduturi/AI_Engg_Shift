@@ -1,6 +1,26 @@
 # Review — 11.1 Measuring cost and latency per task
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 5, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 3
+- Open items: 6 (Blockers: 0)
+- New problems from the fixes: One small new inconsistency (Minor). In lab.md, Step 15's 'Optional' paragraph (line 631), this sentence is now out of date: 'If the lesson's Part 8 still creates the client with `anthropic.Anthropic()`, change that line yourself.' lesson.md Part 8 (line 788) now uses `anthropic.Anthropic(api_key=os.environ["ANTHROPIC_ADMIN_KEY"])`, so the hedge is no longer needed and may confuse a learner. Fix: delete that sentence.
+
+Also noted, not caused by these fixes. The legacy page https://platform.claude.com/docs/en/manage-claude/usage-cost-api, opened this pass, now says 'Usage data typically appears within about 30 minutes'. That matches the Analytics migration table. So the old '5 minutes versus about 30 minutes' conflict that resources.md line 351 and lesson section 10 still list as unresolved can now be closed on re-read. The same page words the key rule as 'Keys scoped to a single workspace, including workspace keys, don't work'. resources.md fact 31 paraphrases it as 'Workspace API keys don't work'. The meaning is the same, so this is acceptable.
+
+### Open items
+
+1. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/11-cost-and-performance/11.1-measuring-cost-and-latency/lesson.md: Section 5, Part 8 (`AGENT_KEY_ID = "apikey_REPLACE_ME"`) and resources.md section 1a: the Analytics page says an unknown API key or workspace ID 'matches nothing' and returns no error. If the placeholder is left in or the ID is mistyped, the call silently returns zero rows, and the result looks like a fresh window. Neither resources.md nor the lesson records this. FIX: Add a resources.md fact quoting the 'matches nothing' row from the Analytics page migration table. In Part 8, raise an error if AGENT_KEY_ID still starts with 'apikey_REPLACE', and print a warning when `theirs` is empty. Add a bullet: 'an empty result usually means a wrong key or workspace ID, not zero usage'.
+2. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/11-cost-and-performance/11.1-measuring-cost-and-latency/interview.md: Question 6, 4th bullet (line 97): says without condition that Analytics counts Claude Code, chats and Cowork. The same unconditional wording is in lab.md Step 15 'Why' and lesson.md 3.12 'How to compare'. The page says this only in its Claude Enterprise migration notes. FIX: In interview Q6, lab Step 15 and lesson 3.12, add 'for Claude Enterprise orgs (per the page's migration notes), where the key and workspace filters are unavailable'.
+3. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/11-cost-and-performance/11.1-measuring-cost-and-latency/cheatsheet.md: Line 123: the comment '(attribute paths unverified: print usage first)' also covers `usage.speed`. resources.md fact 61 and lesson 3.8 say that path is documented in the fast-mode Python sample. FIX: Change the comment to say usage.speed is documented (fast-mode sample), while thinking_tokens and server_tool_use.web_search_requests are unverified.
+4. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/11-cost-and-performance/11.1-measuring-cost-and-latency/lesson.md: Section 8, mistake 20 'How to spot it' (line 1049) says 'a p95 with n under 20', and cheatsheet.md line 173 says 'p95 from under 20 runs'. Both disagree with the rule taught elsewhere: report p95 only from 50 or more runs. FIX: Change both to 'a p95 quoted from fewer than 50 runs (below 20 it is simply the max)'.
+5. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/11-cost-and-performance/11.1-measuring-cost-and-latency/lesson.md: Section 10, the 'Could not verify' list (around line 1121) still contains items that are marked verified or resolved, such as 'Resolved 2026-12-01 ... 429 or 529'. A learner cannot tell which items are actually still unverified. FIX: Move the resolved and verified items to a short 'Resolved on re-read' line. Keep only the items that are truly open.
+6. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/11-cost-and-performance/11.1-measuring-cost-and-latency/lesson.md: Section 3.11, actor bullet (line 240): uses 'Workload Identity Federation' and 'federated cloud identity' without defining them. Neither is in the prerequisites. FIX: Add a one-sentence plain definition, or mark the term as out of scope for this topic.
+
+## History
+
+### deepening pass, 2026-11-27 (superseded)
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3
@@ -72,7 +92,6 @@ Gaps:
 - I did not edit lesson.md or resources.md.
 - code-check Failure 1 (the debug.md and solution.md expected $0.005530): both files already say $0.005630, and my hand check agrees, so I changed nothing.
 
-## History
 
 ## Current status (fix pass, 2026-12-01)
 

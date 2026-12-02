@@ -131,7 +131,7 @@ raise MCPError(code=INVALID_PARAMS, message=f"No book titled {title!r} in the ca
 
 Learning prototype. Imports and the `raise` line are from the errors page (a bookshop example, shortened to the lines seen). It sits inside a tool function that has a `title` argument.
 
-Not run by the content team — you will run and verify it in the lab.
+Not run by the content team — you will run and verify it in the lab. No lab step runs this snippet, so running it is optional; exercise Part C or topic 5.6 is the place to try it.
 
 ### 3.6 stdio and the stdout rule
 
@@ -734,6 +734,8 @@ async def get_ticket_data(
     """Get one ticket as structured data. Same lookup rules as get_ticket."""
     try:
         ticket = await asyncio.wait_for(api.get(ticket_id), timeout=5)
+    except asyncio.TimeoutError:
+        raise ToolError("The ticket system did not answer in 5 seconds. Try again shortly.")
     except TicketNotFound:
         raise ToolError(f"No ticket with ID {ticket_id!r}. Call search_tickets for valid IDs.")
     return TicketData(**ticket)
@@ -754,14 +756,17 @@ from mcp.server.mcpserver import Image
 from mcp.types import EmbeddedResource, TextResourceContents
 
 
-@mcp.tool()
-def ticket_chart() -> Image:
-    """Return a PNG chart of tickets by status."""
-    return Image(path="/ABSOLUTE/PATH/TO/chart.png")  # you supply the file
+FAKE_PNG = b"\x89PNG\r\n\x1a\n" + b"not a real picture"  # stand-in bytes; lab step 21 uses the same
 
 
 @mcp.tool()
-def ticket_report() -> EmbeddedResource:
+def chart() -> Image:
+    """Return a stand-in PNG chart."""
+    return Image(data=FAKE_PNG, format="png")  # with a real file: Image(path="/ABSOLUTE/PATH/chart.png")
+
+
+@mcp.tool()
+def report() -> EmbeddedResource:
     """Return the ticket report as an embedded Markdown document."""
     return EmbeddedResource(
         resource=TextResourceContents(
@@ -905,7 +910,7 @@ Not run by the content team — you will run and verify it in the lab.
 
 - It raises `ToolError` because the model can fix it by waiting, and the message says how long.
 - It is global, not per caller. Per-caller limits need an identity from your authorization layer, not from `ctx.headers`, which is client-supplied. ([CTX](https://py.sdk.modelcontextprotocol.io/handlers/context/))
-- To test: call a tool in a loop with the Inspector CLI and watch for exit code `5`. (Content team's advice.) Middleware is the cleaner home for this, but it is provisional (section 4).
+- To test: do not loop the Inspector CLI against this limiter. The CLI makes one request per run ([INSPCLI](https://modelcontextprotocol.io/docs/2026-07-28/tools/inspector/cli.md)), so each run starts a new server process, and the in-memory count restarts at zero every time (content team's reasoning from that fact). Instead, loop calls inside one process with `Client(mcp)` (as in Part 9 and lab step 22), or make the calls one after another in one web-Inspector session. Then look for the "Rate limit reached" tool error. (Content team's advice.) Middleware is the cleaner home for this, but it is provisional (section 4).
 - The tools list "MAY vary by the authorization presented on the request" but "MUST NOT vary per-connection". ([TOOLSLATEST](https://modelcontextprotocol.io/specification/latest/server/tools)) The access-control and output-sanitisation duties are covered in Part 8b below.
 
 ### Part 8b — access control and output sanitisation (added 2026-11-27, deepening) (learning prototype)
@@ -1043,7 +1048,7 @@ serveStdio(createServer, {
 });
 ```
 
-Not run by the content team — you will run and verify it in the lab.
+Not run by the content team — you will run and verify it in the lab. No lab step runs this TypeScript sample, so running it is optional; exercise Part C or topic 5.6 is the place to try it.
 
 Adapted from reference code E ([BUILD](https://modelcontextprotocol.io/docs/develop/build-server), TypeScript tab). Changed: the weather tool became a ticket tool and the `.length(2)` check was dropped. The handler body is cut, so this is not runnable alone.
 

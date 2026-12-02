@@ -1,6 +1,24 @@
 # Review — 1.2 Type hints and data models
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 5, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 1
+- Open items: 6 (Blockers: 0)
+- New problems from the fixes: The fixes introduced no new contradiction. Item 1 is closed in three places. exercise.md line 288 now uses `calls[1].refund.order_id` and cites pet.dog.barks, marked as expected. The FAIL hint at line 439 now uses `calls.1.refund.order_id` versus `calls[1].refund.order_id`. The solution.md C.1 `_path` docstring (lines 392-394) now reads ('calls', 1, 'refund', 'order_id') -> 'calls[1].refund.order_id'. These now agree with the lab and the lesson. I opened https://pydantic.dev/docs/validation/latest/concepts/unions/ and it confirms the location pet.dog.barks. One older leftover was outside item 1's listed scope and is not caused by the fixes: interview.md line 149 still gives `calls[1].order_id` as an example path, without the tag. Minor fix: change it to `calls[1].refund.order_id` so it matches the exercise and solution.
+
+### Open items
+
+1. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/01-foundations/1.2-type-hints-data-models/lesson.md: Section 3.5 uses model_validate and section 3.7 uses mode= before either is defined (both are defined only in section 4). FIX: In 3.5 add: '`model_validate` takes a dict and validates it, like calling the class.' In 3.7 add: '`mode` says when the validator runs. `after` means once Pydantic has checked the type. Section 4 lists the other modes.'
+2. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/01-foundations/1.2-type-hints-data-models/lesson.md: Section 4: the sentence 'The diagram shows the stages the Pydantic docs describe.' claims too much. The docs never show the after model validator placed after the after field validators. FIX: Add: 'Placing the model validator after the field validators is our reading of "after the whole model has been validated".'
+3. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/01-foundations/1.2-type-hints-data-models/lesson.md: Section 3.14: there is no basic dump-then-validate round-trip example. Only the round_trip parameter is marked as unverified. FIX: Add a 3-line example: `Ticket.model_validate_json(t.model_dump_json()) == t`. Note that by_alias output needs validate_by_alias to load back, and that a SecretStr dumped as ********** cannot round-trip.
+4. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/01-foundations/1.2-type-hints-data-models/debug.md: Line 7 still says 'all three' but line 5 says the file has 4 faults. Symptom 3 names python -O as the only difference, which gives away the assert cause. FIX: Change line 7 to 'fixed faults 1 to 3'. In Symptom 3 say only that the server and the laptop behave differently, and keep python -O only in the repro command block.
+5. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/01-foundations/1.2-type-hints-data-models/resources.md: Section 2 cites a PyPI 'metadata line "Python >=3.10"'. The PyPI page shows the description wording 'Python 3.10+'. FIX: Quote the description wording ('Python 3.10+') and the v2.14.0 note that Python 3.9 support was dropped.
+6. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/01-foundations/1.2-type-hints-data-models/quiz.md: The opening (line 5, '10 questions') and line 7 (pass mark 8/10) describe a 10-question quiz. The quiz now has 17 questions, and a second pass mark is on line 72. FIX: Change the opening to '17 questions (1 to 10 core, 11 to 17 deeper)' and state both pass marks in one place.
+
+## History
+
+### deepening pass, 2026-11-27 (superseded)
 
 - Status: PASS with minor items
 - Review rounds: 3
@@ -75,7 +93,6 @@ Some expected outputs are marked "we expect" because the sources never confirmed
 
 code-check.md showed no failures. I did not read CODE_CHECK.md, because I could not search it.
 
-## History
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3

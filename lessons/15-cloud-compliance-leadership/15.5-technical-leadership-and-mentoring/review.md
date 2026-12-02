@@ -1,6 +1,24 @@
 # Review — 15.5 Technical leadership: documenting patterns, reviewing other people's agent designs, mentoring
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 5, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 1
+- Open items: 6 (Blockers: 0)
+- New problems from the fixes: none
+
+### Open items
+
+1. [Minor] solution.md: In the Fault 4 reference comment, the 'Optional (question)' line (line 253) says 'a short allow list would make the deny check easier to reason about'. The Required comment above it proposes a command, http or mcp_tool hook plus the strict sandbox, not a deny check, so the reference answer contradicts itself. FIX: Change 'the deny check' to 'the hook's path check', or add a deny rule to the Required comment.
+2. [Minor] lesson.md: Several terms are used before they are defined. 5.5 step 2 uses pass@100, but pass@k is defined only in step 4. 'Capability evals' and 'regression evals' (3.12) are never defined. CI (section 6) and DORA (3.12) are never expanded. FIX: Move the pass@k/pass^k definition ahead of step 2, or add a short forward definition. Add a one-line definition of capability and regression evals from the evals page. Expand CI (continuous integration) and DORA (DevOps Research and Assessment) at first use.
+3. [Minor] lesson.md: The 5.4 intro says 'every row's content comes from the source', but some 'Spot it by' cells are the content team's own wording (for example 'Steps never change', 'A long deny list', 'Long file, ignored lines'). FIX: Reword the intro: the Symptom quote and Documented fix columns come from the source, and the Spot it by column is partly the content team's advice.
+4. [Minor] lesson.md: 5.3 says 'The whole plan is content team's advice.' It does not mention that the formative assessment checks are sourced in 3.13. FIX: Add a line saying the restate and try-a-question steps are formative assessment checks (see 3.13, Teach Tech Together) and the rest of the plan is the content team's advice.
+5. [Minor] lab.md: The header (line 5) gives 'about 90 minutes' and 'they add about 45 minutes', so the total time is unclear. FIX: State: about 90 minutes for steps 0 to 5, plus about 45 minutes for steps 6 to 10 (about 2 hours 15 minutes in total).
+6. [Minor] exercise.md: Part E item 1 says 'one positive, one about a behaviour that needs to change, each with an intent question for the second'. 'each' and 'for the second' contradict each other. FIX: Change to: 'one positive, and one about a behaviour that needs to change with an intent question (SBII).'
+
+## History
+
+### deepening pass, 2026-11-27 (superseded)
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3
@@ -68,7 +86,6 @@ lesson.md and resources.md were already deepened, so I did not change them. code
 
 I could not open the DEPTH_AUDIT 15.5 section because Grep was disabled, so I worked from the lesson's deepened content instead. The Claude Code deny-rule syntax and hook fields are not in resources.md, so the answers give no full configs.
 
-## History
 
 ## Current status (deepening pass, 2026-11-27)
 

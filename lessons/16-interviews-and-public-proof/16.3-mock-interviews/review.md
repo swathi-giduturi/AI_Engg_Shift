@@ -1,6 +1,23 @@
 # Review — 16.3 Mock interviews, one question at a time: MCP, multi-agent, RAG, context engineering, evaluation, security, production debugging
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 5, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 6
+- Open items: 4 (Blockers: 0)
+- New problems from the fixes: none
+
+### Open items
+
+1. [Minor] resources.md: Section 8 'Could not verify', 5th bullet (line 430) still says no production-debugging official source was found and that 'Facts 17 and 27 come from the multi-agent article only'. Facts 103-110 now cite the errors page, the rate-limits page, Anthropic's postmortem and the SRE postmortem chapter, so the brief contradicts itself. FIX: Mark the bullet '(Resolved 2026-11-27: see facts 103-110)', or reword it to say only the tracing-tool and OpenTelemetry sources remain unread.
+2. [Minor] lesson.md: Section 3.7 'What is tagged and what is not' (line 160) says only S7 and P8 print a full Level 1/2/3 ladder, but E5 in section 6.5A also prints one. FIX: Change the sentence to 'Only E5, S7 and P8 print a full Level 1, 2 and 3 ladder.'
+3. [Minor] resources.md (fact 61), lesson.md (Example 4 bullet ~line 410), cheatsheet.md (line 135): These say the Agent tool 'must be in allowed_tools'. The subagents page lists Agent in allowed_tools under '# Auto-approve these tools' and never says 'must'. The Task-name note says 'older versions' where the page says 'before Claude Code v2.1.63'. FIX: Reword to 'include "Agent" in allowed_tools to auto-approve subagent calls (as the page's samples do)' and add 'before Claude Code v2.1.63' to the Task-name note.
+4. [Minor] quiz.md: The line 3 intro still says 'Ten questions' but the quiz has 17. Q15 asks for three causes, but A15 (line 77) begins 'Two causes to rule out'. FIX: Change the intro to 'Seventeen questions (Q11-Q17 added 2026-11)'. Begin A15 with 'Three causes to rule out' and list the plain rate limit and the ramp limit separately.
+
+
+## History
+
+### deepening pass, 2026-11-27 (superseded)
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3
@@ -74,7 +91,6 @@ Changed:
 
 The code-check failure (solution.md demo) was already fixed in solution.md.
 
-## History
 
 - Status: PASS with minor items
 - Review rounds: 2

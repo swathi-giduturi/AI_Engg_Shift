@@ -1,6 +1,23 @@
 # Review — 10.4 Docker basics: images, containers, files, network
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 5, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 1
+- Open items: 5 (Blockers: 0)
+- New problems from the fixes: none
+
+### Open items
+
+1. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/10-guardrails-and-security/10.4-docker-basics/lesson.md: Section 3.16 Memory bullet and cheatsheet.md 'Limits' line leave out the documented rule (resources.md fact 57) that with -m set and --memory-swap unset, the container can use the same amount of swap again, so memory plus swap can reach twice -m. FIX: Add one sentence to 3.16 and the cheatsheet, citing the resource-constraints page: set --memory-swap equal to -m to make the limit a hard ceiling.
+2. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/10-guardrails-and-security/10.4-docker-basics/lesson.md: Section 7 'More choices' table, Podman row, Maturity column says 'Not assessed'. That is not one of the CLAUDE.md labels (Established / Emerging / Experimental). FIX: Label Podman as the author's judgement from the README only, or say plainly why no label can be given.
+3. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/10-guardrails-and-security/10.4-docker-basics/debug.md: The intro says there are 4 faults, but the workflow standard is 3. FIX: Record the 4-fault choice as a decision in review.md, or move fault 4 into a separate 'Debug task B' section.
+4. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/10-guardrails-and-security/10.4-docker-basics/quiz.md: Answer 5 says the host:container order of -p is unknown, but the run reference already in resources.md documents -p 127.0.0.1:80:8080/tcp. FIX: Add the host:container order to resources.md fact 19, then state it in quiz answer 5 and in lesson section 10 'Check in the lab'.
+5. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/10-guardrails-and-security/10.4-docker-basics/review.md: The 'Current status' header and open-items list are stale. They will also need updating now that item 1 (Scout 'on by default') is closed. FIX: The workflow owner updates the status, the open-items list and the links checked after this round.
+
+## History
+
+### deepening pass, 2026-11-27 (superseded)
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3
@@ -57,7 +74,6 @@ lesson.md already covered every audit bullet (3.10-3.18), so I left it and resou
 
 Could not verify: `docker inspect` health field names, `docker ps` health display, the shell-form stop timing, and the default capability list. The lab says to record what you see for these.
 
-## History
 
 ## Current status (deepening pass, 2026-11-27)
 

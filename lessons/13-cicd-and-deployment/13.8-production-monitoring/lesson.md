@@ -969,6 +969,67 @@ Not run by the content team — you will run and verify it in the lab.
 
 The first query is the same as the team formula `read / (read + creation + input)`, because the three `kind` values are the three terms. ([prompt-caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)) A **retry** is not visible as its own metric from the Messages API. In Claude Code telemetry the event `claude_code.api_error` has an `attempt` field ("number of attempts made, including the initial request"). ([monitoring](https://code.claude.com/docs/en/monitoring-usage)) For your own service, the SDK retries up to two times by default, so only failures that survive them reach your counter. ([api-errors](https://platform.claude.com/docs/en/api/errors))
 
+**Tool-call error rate (added 2026-12-02, deepening) (learning prototype)**
+
+Your service runs tools for the model. A tool can fail. The API page says a `tool_result` block has an optional `is_error` field: "Set to `true` if the tool failed or the call was invalid." The app must send one `tool_result` per `tool_use` block "even if the tool failed". ([handle-tool-calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls))
+
+**The failure mode.** A failed tool does not raise out of your loop. The app sends back a `tool_result` with `is_error: true`, and Claude "can then call the tool again or tell the user what happened". The page warns that Claude "might then call the tool again with a new `tool_use` block, so limit how many retries your loop allows." So the run can end as a success while tools failed underneath. Exception counters do not see this. Your service must count tool outcomes itself. ([handle-tool-calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls))
+
+A counter that does this (the counter and its name are the content team's construction, not from the page):
+
+```python
+from prometheus_client import Counter
+
+TOOL_CALLS = Counter('tool_calls_total', 'Tool calls by outcome',
+                     ['tool', 'outcome'], namespace='agent')
+
+def run_tool(name, tool_input, tools):
+    """Run one client tool. Returns the tool_result block to send back."""
+    TOOL_CALLS.labels(tool=name, outcome='error')   # creates the series at 0 (see 3.9)
+    TOOL_CALLS.labels(tool=name, outcome='ok')
+    try:
+        content = tools[name](**tool_input)
+        TOOL_CALLS.labels(tool=name, outcome='ok').inc()
+        return {"type": "tool_result", "content": content}
+    except Exception as exc:
+        TOOL_CALLS.labels(tool=name, outcome='error').inc()
+        return {"type": "tool_result", "content": f"{type(exc).__name__}: {exc}",
+                "is_error": True}
+```
+
+Not run by the content team — you will run and verify it in the lab.
+
+- The counter is raised wherever the service runs a tool. `outcome` is `ok` or `error`. The `tool` label holds the tool name, a small fixed set. Never use tool input as a label (see 3.9 on cardinality).
+- The `except` branch both counts the error and returns `is_error: True`, the field the page documents. The `tool_use_id` field the page also lists is left out of this sketch. Add it in real code. ([handle-tool-calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls))
+- **Server tools differ.** The page says "you don't send `is_error` results for server tools". The API returns the error inside the tool's result block. This counter covers client tools that your own code runs. How to count server-tool errors was not verified. ([handle-tool-calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls))
+
+The ratio query, per tool (content team's construction on documented PromQL, `rate()` inside `sum()` as in 3.9a. Test it in the query page):
+
+```text
+sum by (tool) (rate(agent_tool_calls_total{outcome="error"}[5m])) / sum by (tool) (rate(agent_tool_calls_total[5m]))
+```
+
+Not run by the content team — you will run and verify it in the lab.
+
+Read the result as the share of calls to each tool that failed. A tool with no calls in the window gives no result. This is a ticket-level signal, not a page. Retried calls count each time, so a model that retries a broken tool pushes the ratio up. (Content team's reasoning.)
+
+**Cost and tokens per request (added 2026-12-02, deepening)**
+
+The cost alert in Part 3 asks, "Has traffic risen, or has cost per request risen?" Hourly totals cannot answer that. Divide the cost rate by the request rate. These queries are the content team's construction on documented PromQL (`rate()` first, then `sum()`, as in 3.7 and 3.9a). Test each in the query page.
+
+```text
+# USD per request
+sum(rate(agent_cost_usd_total[1h])) / sum(rate(agent_requests_total[1h]))
+# input tokens per request (all three kinds: input, cache_read, cache_creation)
+sum(rate(agent_input_tokens_total[1h])) / sum(rate(agent_requests_total[1h]))
+```
+
+Not run by the content team — you will run and verify it in the lab.
+
+How to read them. If the hourly cost doubles and cost per request stays flat, traffic doubled. If the hourly cost doubles and cost per request doubles too, each request got dearer. For example the agent loops longer, or a prompt grew. (Content team's reasoning.) Note that the cost counter in Part 1 only counts successful runs, while `agent_requests_total` counts all of them. So failed runs lower the ratio a little. (Our reading of the Part 1 code.) The input-token query uses the `kind` counter from the code above, so it needs that counter and sums all three kinds, which matches the page's total-input formula. ([prompt-caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching))
+
+Optional: for Agent SDK runs, `ResultMessage.total_cost_usd` is carried by every result subtype. You could observe it in a histogram per run. It is optional in Python, so check for `None`. ([agent-loop](https://code.claude.com/docs/en/agent-sdk/agent-loop)) The histogram itself is the content team's idea.
+
 ---
 
 ## 6. Real-world use
@@ -1030,6 +1091,8 @@ Keep it to what a person on call needs: one row per golden signal, plus cost per
 | Errors | The error ratio from Part 3, and the error counter split by `error_type`. |
 | Latency | `histogram_quantile(0.95, rate(agent_request_duration_seconds_bucket[5m]))` |
 | Cost | `increase(agent_cost_usd_total[1h])` |
+| Cost per request | `sum(rate(agent_cost_usd_total[1h])) / sum(rate(agent_requests_total[1h]))`, and the input-tokens-per-request query from Part 7. Flat while traffic changes means "more traffic". Rising means "dearer requests". (Content team's construction.) |
+| Tool errors | The per-tool ratio from Part 7 on `agent_tool_calls_total`. (Content team's construction.) |
 | Saturation | `agent_inflight_runs` (the gauge from Part 7). A rising count of 429 `rate_limit_error` is also a sign that you are close to a provider limit. (Content team's reasoning.) On Cloud Run, see the platform metrics below. |
 
 You can run each query in the Prometheus web page. For a dashboard tool, see "Grafana" below (added 2026-11, deepening).
@@ -1052,7 +1115,7 @@ Then build one row per golden signal plus cost per hour, using the queries in th
 
 **Agent telemetry and standard names (added 2026-11, deepening)**
 
-- The Claude Code telemetry has **events** as well as metrics. The event `claude_code.tool_result` has `tool_name`, `success` (`"true"` or `"false"`), `duration_ms` and `error_type`, which gives a tool-call error rate. `claude_code.api_request` has `model`, `duration_ms`, `cost_usd`, `input_tokens`, `output_tokens`, `cache_read_tokens`, `cache_creation_tokens` and `request_id`. `claude_code.api_error` has `status_code` (absent for connection failures), `attempt`, `model` and `duration_ms`. These are events (logs), not Prometheus metrics. The metrics listed on that page are `claude_code.session.count`, `lines_of_code.count`, `pull_request.count`, `commit.count`, `cost.usage`, `token.usage`, `code_edit_tool.decision` and `active_time.total`. ([monitoring](https://code.claude.com/docs/en/monitoring-usage)) (Read only to character 100000 of 183752.)
+- The Claude Code telemetry has **events** as well as metrics. The event `claude_code.tool_result` has `tool_name`, `success` (`"true"` or `"false"`), `duration_ms` and `error_type`, which gives a tool-call error rate for Claude Code itself. For your own service, count outcomes with the `agent_tool_calls_total` counter from Part 7. `claude_code.api_request` has `model`, `duration_ms`, `cost_usd`, `input_tokens`, `output_tokens`, `cache_read_tokens`, `cache_creation_tokens` and `request_id`. `claude_code.api_error` has `status_code` (absent for connection failures), `attempt`, `model` and `duration_ms`. These are events (logs), not Prometheus metrics. The metrics listed on that page are `claude_code.session.count`, `lines_of_code.count`, `pull_request.count`, `commit.count`, `cost.usage`, `token.usage`, `code_edit_tool.decision` and `active_time.total`. ([monitoring](https://code.claude.com/docs/en/monitoring-usage)) (Read only to character 100000 of 183752.)
 - `OTEL_METRICS_EXPORTER` accepts `console`, `otlp`, `prometheus` and `none`. With `prometheus` as the only exporter, the units USD, tokens and s are left out of the names, to keep them valid Prometheus text. The default temporality is `delta`. ([monitoring](https://code.claude.com/docs/en/monitoring-usage))
 - OpenTelemetry's GenAI conventions define agent metrics. Their status is **Development**, so names may change: `gen_ai.invoke_agent.duration` (Histogram, seconds, buckets 0.1 up to 86400), `gen_ai.invoke_agent.inference_calls` and `gen_ai.invoke_agent.tool_calls` (Histograms, buckets 1, 2, 4, ... 128). On the client side `gen_ai.client.operation.duration`, but the page says not to report it for inference, embeddings, execute tool or invoke agent operations. On the server side `gen_ai.server.request.duration`, `gen_ai.server.time_to_first_token` and `gen_ai.server.time_per_output_token`. The token metrics (`gen_ai.client.inference.usage.*`) are in a separate document that was not opened. ([otel-genai](https://raw.githubusercontent.com/open-telemetry/semantic-conventions-genai/main/docs/gen-ai/gen-ai-metrics.md)) The old opentelemetry.io page says it is no longer maintained and points to the semantic-conventions-genai repository. ([otel-genai-old](https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-metrics/))
 - Whether `claude_code.cost.usage` is a counter or a histogram, and its exact Prometheus name, are not stated on the page. Read them from the live `/metrics` output.
@@ -1359,6 +1422,7 @@ All taken from this topic's `resources.md`.
 - Prompt caching — https://platform.claude.com/docs/en/build-with-claude/prompt-caching
 - Handling stop reasons — https://platform.claude.com/docs/en/api/handling-stop-reasons
 - Agent SDK: how the agent loop works — https://code.claude.com/docs/en/agent-sdk/agent-loop
+- Handle tool calls (`tool_result`, `is_error`) — https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls
 - Cloud Run monitoring — https://docs.cloud.google.com/run/docs/monitoring
 - Cloud Run managed Prometheus sidecar — https://docs.cloud.google.com/run/docs/monitoring-managed-prometheus-sidecar
 - Google Cloud metrics list (Cloud Run types) — https://docs.cloud.google.com/monitoring/api/metrics_gcp_p_z
@@ -1377,6 +1441,7 @@ All taken from this topic's `resources.md`.
 - The silence form fields, silence matcher syntax, start and end times, creator and comment, expiry behaviour, `amtool` flags beyond `silence add alertname=Test_Alert`, and the last 11593 characters of the Alertmanager configuration page. (The `alerting` block and start command are now sourced from the README, Part 6a, but were not run.)
 - The Prometheus configuration page's own `static_configs` example for `alertmanagers`, a `metric_relabel_configs` `drop` example, and what exactly `scrape_samples_scraped` and `scrape_series_added` count.
 - Whether `promtool test rules` passes when `exp_annotations` is left out, how `{{ $value }}` is formatted in the expanded annotation (`0.5` is our expectation), and where `promtool` is installed from.
+- The tool-call counter and the per-request cost and token queries are content-team construction. The tool-use page defines no metric or query. How to count server-tool errors, and the `tool_use_id` wiring in a full loop, were not verified.
 - How the SDK object exposes `usage` in Python, and how to read the API error type from an SDK exception.
 - Whether `claude_code.cost.usage` is a counter, its exact name in Prometheus form, and whether the Claude Code Prometheus exporter converts delta to cumulative temporality.
 - The cache-write price multiplier (not in the brief) and the Anthropic pricing page. Prices are from the models overview table.

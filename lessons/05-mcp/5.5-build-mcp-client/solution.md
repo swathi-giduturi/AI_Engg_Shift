@@ -553,7 +553,7 @@ async def run_input_required(session, name, arguments, answer, max_rounds=10):
 
 **`TimeoutError` is caught before `Exception`.** A timeout is an exception, so the general branch would swallow it and hide the better message. `asyncio.timeout` needs Python 3.11 or later and raises the built-in `TimeoutError` there.
 
-**The exception branch sends the type and not the text.** The text of an unknown exception can hold a secret (check B4f plants `password=hunter2`). The type is enough for the model to say something useful, and the log can hold more detail under your control.
+**The exception branch sends the type and not the text.** This is content team advice (no official source covers it; resources.md section 7): send only the exception type to the model, and log the full text. The text of an unknown exception may hold a secret (check B4f plants `password=hunter2` to test this). The type is enough for the model to say something useful, and the log can hold more detail under your control. Note: the lesson's own `guarded_call` currently still sends the text (review item 1); this solution follows the advice, not the lesson's current code.
 
 **The schema breach is reported as an error.** The server broke its own contract, so the model should not build on the data. The alternative is to log and pass on the text content. Either is defensible. The rule is to decide in advance and to tell the model something short.
 

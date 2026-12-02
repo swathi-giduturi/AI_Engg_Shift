@@ -119,7 +119,7 @@ This is the idea most people get wrong, so read it slowly.
 
 `allowed_tools` only **pre-approves** the tools you list. Pre-approve means "run these without asking". Tools you did not list still exist. A call to an unlisted tool is not blocked by the list. It falls through to the permission mode and to a callback called `canUseTool` (a function you supply that decides on calls nothing else has settled; section 3.10 covers it). ([quickstart](https://code.claude.com/docs/en/agent-sdk/quickstart), [permissions](https://code.claude.com/docs/en/agent-sdk/permissions))
 
-To restrict which built-in tools exist at all, the docs say to pass the `tools` option. ([quickstart](https://code.claude.com/docs/en/agent-sdk/quickstart), [permissions](https://code.claude.com/docs/en/agent-sdk/permissions)) The Python reference types `tools` as `list[str] | ToolsPreset | None`, so a list of tool names is accepted. ([python reference](https://code.claude.com/docs/en/agent-sdk/python)) A small example value:
+To restrict which built-in tools exist at all, the docs say to pass the `tools` option. ([quickstart](https://code.claude.com/docs/en/agent-sdk/quickstart), [user-input](https://code.claude.com/docs/en/agent-sdk/user-input)) The user-input page also describes it: "If you specify a `tools` array to restrict Claude's capabilities (for example, a read-only agent with only `Read`, `Glob`, and `Grep`)". The Python reference types `tools` as `list[str] | ToolsPreset | None`, so a list of tool names is accepted. ([python reference](https://code.claude.com/docs/en/agent-sdk/python)) A small example value:
 
 ```python
 tools=["Read", "Glob", "Grep"]  # learning prototype: a list of built-in tool names
@@ -156,7 +156,7 @@ A **permission mode** decides what happens to a tool call that no rule has settl
 | `auto` | A model classifier reviews actions. |
 | `bypassPermissions` | Runs without prompts. Use only in isolated environments. |
 
-For this lesson the important one is `dontAsk`. The docs recommend it for "Headless agents with nobody to approve calls". **Headless** means running with no person at the keyboard. The docs' locked-down pattern is `allowedTools: ["Read", "Glob", "Grep"]` with `permissionMode: "dontAsk"`: the listed tools run, and everything that would have needed approval is denied. ([permissions](https://code.claude.com/docs/en/agent-sdk/permissions))
+For this lesson the important one is `dontAsk`. The agent-loop page's permission-mode table gives its use case as "Headless agents with nobody to approve calls". ([agent-loop](https://code.claude.com/docs/en/agent-sdk/agent-loop)) The permissions page says: "Use when: you run a headless agent and want a hard deny for each call that would otherwise prompt." ([permissions](https://code.claude.com/docs/en/agent-sdk/permissions)) **Headless** means running with no person at the keyboard. The docs' locked-down pattern is `allowedTools: ["Read", "Glob", "Grep"]` with `permissionMode: "dontAsk"`: the listed tools run, and everything that would have needed approval is denied. ([permissions](https://code.claude.com/docs/en/agent-sdk/permissions))
 
 **Important carve-out.** `dontAsk` is not "deny everything unlisted". The docs say: "Calls that need no approval in `default` mode run whether or not you list them. These include read-only Bash commands, tools like `Agent` that don't ask before running, and file reads inside your working directories." So under `dontAsk`, a read-only `Bash` command and a file read inside the working directory still run even if you did not list them. A `Bash` call that is not read-only, such as one that creates a file, is denied. Some calls stay denied even if an allow rule matches: reads from network paths, recognized critical-path removals, and `AskUserQuestion`, among others. To hide a built-in tool entirely, put its bare name in `disallowed_tools`, for example `disallowed_tools=["Bash"]`. ([permissions](https://code.claude.com/docs/en/agent-sdk/permissions), sections "Allow and deny rules" and "Don't ask mode"; [agent-loop](https://code.claude.com/docs/en/agent-sdk/agent-loop))
 
@@ -1043,7 +1043,7 @@ Treat hosting as running and supervising processes, not wrapping an API. (Team a
 
 | Situation | Mode | Why |
 |---|---|---|
-| Headless, nobody to approve | `dontAsk` | The docs name this use. Calls that would prompt are denied. |
+| Headless, nobody to approve | `dontAsk` | The permissions page: "Use when: you run a headless agent and want a hard deny for each call that would otherwise prompt." Calls that would prompt are denied. |
 | You will supply a `canUseTool` callback | `default` | Unresolved calls go to your callback. |
 | An isolated environment only | `bypassPermissions` | It runs without prompts. |
 | Edits are fine, you want to approve the rest in code | `acceptEdits` plus `canUseTool` | Edits are auto-approved. Other calls reach your callback (section 3.17). |
@@ -1064,7 +1064,7 @@ Source: [permissions](https://code.claude.com/docs/en/agent-sdk/permissions)
 **1. Treating `allowed_tools` as the full list of tools the agent has**
 
 - *How to spot it:* the output shows `Tool:` lines for a tool that is not in your list, or a tool you never listed gets used.
-- *How to fix it:* remember that the list only pre-approves. Add `permission_mode="dontAsk"` so calls that would prompt are denied (read-only `Bash` and in-directory reads still run unlisted), put must-never tools in `disallowed_tools`, and use the `tools` option to restrict which built-in tools exist. ([quickstart](https://code.claude.com/docs/en/agent-sdk/quickstart), [permissions](https://code.claude.com/docs/en/agent-sdk/permissions))
+- *How to fix it:* remember that the list only pre-approves. Add `permission_mode="dontAsk"` so calls that would prompt are denied (read-only `Bash` and in-directory reads still run unlisted), put must-never tools in `disallowed_tools`, and use the `tools` option to restrict which built-in tools exist. (The `tools` claim: [quickstart](https://code.claude.com/docs/en/agent-sdk/quickstart), [user-input](https://code.claude.com/docs/en/agent-sdk/user-input). The rest: [permissions](https://code.claude.com/docs/en/agent-sdk/permissions).)
 
 **2. Combining `allowed_tools` with `bypassPermissions` and expecting a limit**
 

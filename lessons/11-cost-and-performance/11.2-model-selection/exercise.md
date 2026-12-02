@@ -127,7 +127,7 @@ Write `lint(model, request)` that returns `(errors, warnings)`. `request` is a d
 - `temperature`, `top_p` and `top_k` each rejected on all four;
 - a request with no effort gives a warning and no error.
 
-In your notes, name two things your lint cannot know. (Think about what lesson 3.14 says is unknown for Haiku 5.5, and what the Models API `capabilities` object cannot report.)
+In your notes, name two things your lint cannot know. (Think about what only a real call on Haiku 5.5 can confirm, such as forced `tool_choice` together with adaptive thinking, which the advisor page says is supported but which no page names for Haiku 5.5, and what the Models API `capabilities` object cannot report.)
 
 ### B4. Write-up: three questions, five lines each
 

@@ -1,6 +1,23 @@
 # Review — 6.1 Agent SDK basics: one agent, built-in tools, options, permissions
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 5, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 2
+- Open items: 5 (Blockers: 0)
+- New problems from the fixes: none
+
+### Open items
+
+1. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/06-agent-sdk/6.1-agent-sdk-basics/lesson.md: Section 3.20 'bypassPermissions has limits too', first bullet: reads and writes outside the working directories are said never to be auto-approved under blockReadsOutsideWorkingDirectories / blockWritesOutsideWorkingDirectories, with no version gate. The permission-modes page gates reads at Claude Code v2.1.257+ and writes at v2.1.314+. FIX: Add '(reads: Claude Code v2.1.257+; writes: v2.1.314+)' to that bullet and to resources.md fact 83, and add both gates to the resources.md section 4 version list.
+2. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/06-agent-sdk/6.1-agent-sdk-basics/lesson.md: The setPermissionMode() type change in TypeScript 0.3.332 is called a 'breaking change' in five places: the maturity line, the 3.18 Notes, the first Limits bullet in section 7, interview.md Q5 and cheatsheet.md line 3. The changelog does not label the entry as breaking. FIX: Reword to: 'the changelog notes a type change to setPermissionMode() (it now resolves with { mode } or undefined; code typed as Promise<void> no longer compiles)'. Apply this in all five places and in resources.md sections 4 and 6.
+3. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/06-agent-sdk/6.1-agent-sdk-basics/lesson.md: Section 3.11 (max_turns) leaves out the turn-counting rule, so the lesson never explains why lab step 6's max_turns=1 ends in error_max_turns. The agent-loop page says: 'Count each turn with tool calls, plus one for the final text-only response.' FIX: Add that one sentence to 3.11 and cite agent-loop.
+4. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/06-agent-sdk/6.1-agent-sdk-basics/lab.md: Step 0 item 4 assumes topic 1.6 (environment variables) and basic venv use. Neither is a listed prerequisite; only 2.2 and 3.4 are. FIX: Add one line explaining that `export NAME=value` sets a variable for the current shell session only, or add a note in lesson section 2 that 1.6 and basic venv use are assumed.
+5. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/06-agent-sdk/6.1-agent-sdk-basics/lesson.md: Section 3.20 'plan' paragraph lists only shell commands and web fetches as plan-mode calls sent to the auto-mode classifier. The permissions page and resources fact 86 also list web searches and calls to MCP tools marked read-only. FIX: Add 'web searches and calls to MCP tools marked read-only' to the plan paragraph.
+
+## History
+
+### deepening pass, 2026-11-27 (superseded)
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3
@@ -84,7 +101,6 @@ Not done:
 - Ask-rule syntax and auto-mode details are only modelled or covered in the quiz and interview; resources.md does not provide them.
 - Lab step 14 and Part B rely on imports I could not check (ClaudeSDKError, CLIConnectionError, the `sandbox` and `thinking` option fields).
 
-## History
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3

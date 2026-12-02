@@ -648,11 +648,13 @@ Not run by the content team, so the exact exit codes are for you to record. Expe
 
 | Run | Code as given | After fix 1 | After fix 2 | After fix 3 |
 |---|---|---|---|---|
-| `tools/list` | Likely fails to connect or shows trouble: the `print` on stdout is not a JSON-RPC message | Lists three tools | same | same |
-| `get_order` `O-9999` | — (cannot connect until fix 1) | exit `0`, text starts `Error: no order ...` | exit `5`, your `ToolError` text | same |
-| `delivery_estimate` `O-9999` | — (cannot connect until fix 1) | exit `5`, payload "Error executing tool delivery_estimate" | same | exit `5`, payload is the helpful not-found message |
+| `tools/list` | Likely lists three tools, possibly with a parse-error line on stderr for the `print` text. Record whether it connected. | Lists three tools, no parse-error line | same | same |
+| `get_order` `O-9999` | Likely connects: exit `0`, text starts `Error: no order ...` | exit `0`, text starts `Error: no order ...` | exit `5`, your `ToolError` text | same |
+| `delivery_estimate` `O-9999` | Likely connects: exit `5`, only the bare text "Error executing tool delivery_estimate" | exit `5`, same bare text | same | exit `5`, payload is the helpful not-found message |
 
-**Reasoning.** Two different faults look the same to an exit code. The unfixed `delivery_estimate` and the fixed one both exit `5`, because an escaped exception also comes back with `isError` true. What changes is the printed text. The unfixed `get_order` exits `0` for a missing order, which is the dashboard's symptom seen in one number. Also, the first row is the proof of fault 1 without any client of yours: the Inspector reads stdout as protocol, like Claude Code does. If the first run connects anyway, record that. The rule does not change.
+The "code as given" values are the likely ones, from the content team's code check, which ran the same server with the Python SDK's own client (mcp 2.3.0): it logged a parse error for the stray line but still connected and listed tools. The Inspector CLI and Claude Code were not run, so record what you actually got, including whether the first run connected.
+
+**Reasoning.** Two different faults look the same to an exit code. The unfixed `delivery_estimate` and the fixed one both exit `5`, because an escaped exception also comes back with `isError` true. What changes is the printed text. The unfixed `get_order` exits `0` for a missing order, which is the dashboard's symptom seen in one number. Fault 1 does not show in the exit codes at all: a client may tolerate the stray stdout line and still connect, so a green connection does not clear a `print()`. The rule does not change: stdout is the protocol channel, and the docs say writing to it "will corrupt the JSON-RPC messages and break your server". The reliable proof of fault 1 is the `2>/dev/null` run, where the line is visible on stdout. How Claude Code reacts was not tested by the content team.
 
 ### B.6 What was not a fault
 

@@ -242,8 +242,11 @@ approval before marking an invoice paid. Happy to talk through either.
 Required: Enforce the /data/prod rule outside the model. Use a hook of type
 command, http or mcp_tool that checks the path before a shell deletion runs, and
 set onFailure: "block" if the action must stop when the hook itself fails. Also
-turn on the sandbox (/sandbox) as the OS-level layer for shell deletions. A deny
-rule alone matches tool calls, not intent, so a script can get around it.
+turn on the sandbox (/sandbox) as the OS-level layer for shell deletions, in
+strict mode (the /sandbox Overrides tab), because by default Claude can ask to
+retry a blocked command outside the sandbox through the normal permission flow
+and strict mode turns that retry off. A deny rule alone matches tool calls, not
+intent, so a script can get around it.
 Why: the prompt rule and a prompt hook are both non-deterministic, so neither
 can guarantee a never-rule.
 Optional (question): What are the exact commands the agent needs? Why I ask:

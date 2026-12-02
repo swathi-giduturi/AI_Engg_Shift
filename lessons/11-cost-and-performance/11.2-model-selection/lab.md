@@ -465,7 +465,7 @@ Write both verdicts per candidate in your notes.
 - The point rule passes but the interval rule fails, because the lower bound is below -0.05. This is the case the lesson warns about.
 - Both pass, which needs a candidate with almost no case-level disagreement and enough cases for the interval to be narrow. With 10 cases this is rare unless the differences are exactly zero.
 
-**Why the lab is stricter than the lesson's `candidate_passes` (se == 0).** The lesson's function falls back to a pooled Wilson bound when `se == 0`, and so can return a pass. The lesson itself says that fallback pools runs and is optimistic (mistake 16). This lab deliberately returns no verdict instead, because a pass from zero-width evidence is the false pass you are guarding against. If you want the two to match, change the lesson's function to return `None` in that branch. Treat the lab's behaviour as the safer one.
+**When `se == 0`.** The lab's `interval_verdict` and the lesson's `candidate_passes` both refuse to give a verdict when `se == 0`: the lab prints `NO VERDICT` and the lesson returns `None`. A pass from zero-width evidence is the false pass you are guarding against.
 
 **Why:** this applies the rule the lesson calls sound to your own data, not synthetic lists. `case_rates` are per-case pass rates averaged over `RUNS` runs, so each case counts once. With only 10 cases the interval is usually wide, so expect the interval rule to refuse to approve anything unless the candidate matches the baseline on every case. That is the honest answer for a set this small. The fix is more cases (step 14, `cases_needed`), not a looser margin. The `se == 0` branch matters. If no case differs, the formula gives an interval of exactly zero width, and an unguarded rule would pass the candidate. That is the false pass the lesson warns about, so the code reports no verdict, and a real rule should also require a minimum number of cases fixed in advance. The `n < 2` guard stops a division by zero. Your final decision on the step should use this verdict, with step 10's held-out check as a second look.
 
@@ -527,39 +527,11 @@ If a candidate passed both dev and held-out checks, change the values here to th
 
 ---
 
-## Adapting to your own step (added 2026-11, deepening)
+## Adapting to your own step
 
-Use this block if you run the lab on your own agent step from 11.1 and 9.x instead of the ticket step. Everything below is a sketch of the changes. Names such as `run_task` come from your own 11.1 code, so check the real signature and return value before you copy.
+If you run the lab on your own step, use the single "Adapting to your own step" block before Step 0. It has the one `run_task` return shape (`.output` and `.usages`) and the one split rule (`split_cases`, 30% held-out, seed 11). Do not split twice. `step_cost` is defined in that block, and again in Step 20.
 
-1. **Replace the API call in `run_config`.** Instead of `client.messages.create(...)`, call your 11.1 function `run_task(task_id, trial, prompt)` with the candidate model and effort passed in (add them as parameters, or set them in your config). ASSUMPTION: it returns the final output text and the list of usage objects for every API call the step made. If yours returns something else, adapt the two lines that unpack it.
-
-   ```python
-   output_text, usages = run_task(task_id, trial, prompt)   # your 11.1 function
-   ok = evaluate(output_text, case)                         # your 9.x grader, same for every config
-   ```
-
-2. **Sum cost over every call of the step.** A tool loop makes several calls, so a single `message.usage` undercounts. Use `step_cost` from Step 20, or sum `request_cost` yourself, and store that as the cost of the trial:
-
-   ```python
-   trial_cost = sum(request_cost(model, u) for u in usages)
-   costs.append(trial_cost)
-   ```
-
-   If your 11.1 report already records `cost_usd` per task, you can sum that field instead, but only if it prices each call at the model that served it.
-
-3. **Split your 9.x cases into DEV and HELD_OUT before you look at any result.** Do it once, with a fixed rule, and write it down.
-
-   ```python
-   import random
-   cases = load_my_9x_cases()          # your own loader, returns a list of case objects
-   random.Random(0).shuffle(cases)     # fixed seed so the split never changes
-   cut = int(len(cases) * 0.7)
-   DEV, HELD_OUT = cases[:cut], cases[cut:]
-   ```
-
-   Make sure both parts contain hard cases. Do not look at model outputs on `HELD_OUT` until Step 10.
-
-4. **Keep everything else.** Same pass rule written first (Step 1), explicit effort on every configuration, a "current model at lower effort" row, failure reading (Step 8) and the interval rule (Step 9b). Your 11.1 `baseline_report.json` gives the "before" model and cost for the baseline row, but re-measure the baseline in the same run so conditions match.
+Keep everything else: the pass rule written first (Step 1), explicit effort on every configuration, a "current model at lower effort" row, failure reading (Step 8) and the interval rule (Step 9b). Re-measure the baseline in the same run so conditions match.
 
 ---
 
@@ -911,7 +883,7 @@ C haiku  R2: errors=['temperature returns 400 on every model', 'thinking disable
 D sonnet R3: errors=['thinking enabled returns 400 on claude-sonnet-5-5'] warnings=['effort not set explicitly']
 ```
 
-**Why:** case A is a working Haiku 5.5 request. Case B is the same request after a swap up to Sonnet 5.5, and it fails twice, which is the direction warning in lesson 3.14. Case C shows the `xhigh` limit on the "off" switch and the sampling ban. Case D shows the warning that is not an API error but breaks your experiment: no explicit effort (mistake 1). Two limits. The table treats forced `tool_choice` on Haiku 5.5 as accepted because the docs show it, but whether it works together with Haiku 5.5 thinking was not found. And for Opus 5.5 the thinking error text is quoted in lesson 3.11, so a real 400 will read differently from these lint messages. The lint only predicts. A real call is the test. The `claude-fable-5-2` entry in `REJECTS_FORCED_TOOL` is inferred, not documented for plain requests: its only source is the advisor page's list of executors, and the Opus 5.5 page says its breaking changes apply on Fable 5.1, not 5.2. Confirm it on the Fable 5.2 page or with a real call before you trust it.
+**Why:** case A is a working Haiku 5.5 request. Case B is the same request after a swap up to Sonnet 5.5, and it fails twice, which is the direction warning in lesson 3.14. Case C shows the `xhigh` limit on the "off" switch and the sampling ban. Case D shows the warning that is not an API error but breaks your experiment: no explicit effort (mistake 1). Two limits. The table treats forced `tool_choice` on Haiku 5.5 as accepted because the docs show it. The advisor page says adaptive thinking supports forced tool use and that forcing it together with `thinking: {type: "enabled"}` returns a 400 (resources.md fact 58). Haiku 5.5 thinking is adaptive by default, and `"enabled"` already returns 400 there. No page names Haiku 5.5 with both together, so confirm that with a real call. And for Opus 5.5 the thinking error text is quoted in lesson 3.11, so a real 400 will read differently from these lint messages. The lint only predicts. A real call is the test. The `claude-fable-5-2` entry in `REJECTS_FORCED_TOOL` is inferred, not documented for plain requests: its only source is the advisor page's list of executors, and the Opus 5.5 page says its breaking changes apply on Fable 5.1, not 5.2. Confirm it on the Fable 5.2 page or with a real call before you trust it.
 
 ### Step 19 — Percentiles, TTLT and a fake clock
 

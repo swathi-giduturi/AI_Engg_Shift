@@ -1,6 +1,23 @@
 # Review — 1.7 How large language models work: training, predicting the next token, sampling, why a model can state false things
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 5, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 2
+- Open items: 5 (Blockers: 0)
+- New problems from the fixes: none
+
+### Open items
+
+1. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/01-foundations/1.7-how-llms-work/lesson.md: Section 3.18 'Prior thinking blocks' (also resources.md fact 70, interview.md Q9) says earlier models 'strip' prior thinking blocks. The Steering thinking page says prior-turn blocks stay in context and are billed as input: 'all turns by default on keep-all models, only the last turn elsewhere'. The lesson does not say that the last turn's blocks are kept on the other models. FIX: Add: 'On other models only the last assistant turn's thinking is kept (billed as input); earlier turns' blocks are stripped.' Cite the Steering thinking page and the context-windows page, and say which half comes from which page.
+2. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/01-foundations/1.7-how-llms-work/lab.md: The Step 29 Cost line (line 913) says 'about 0.1 US cent in total'. The cost list at line 14 says 'at most about 0.3 US cent' for the same step. FIX: Change line 913 to 'at most about 0.3 US cent in total (six calls; see the cost list at the top)'.
+3. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/01-foundations/1.7-how-llms-work/exercise.md: The E2 spec's cache_read_multiplier bullet (line ~163) prices only 'tokens that were already sent in earlier turns' at the cache rate. The solution and check 2b (0.0187) also charge the previous reply at the cache rate, so a learner who follows the spec literally fails 2b. FIX: Reword it as: 'on every later turn, all of the history (system prompt, earlier user messages and earlier replies) costs in_price * multiplier, and only the new user message costs full price.'
+4. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/01-foundations/1.7-how-llms-work/debug.md: The intro bullets for 'The fake model' (lines ~19-24) list the four behaviours behind the four planted faults, which largely gives away the diagnoses. FIX: Shorten the intro to 'It stands in for the Claude client and behaves like it in the ways this lesson teaches. Read its code if you need to.' Keep the simplifications paragraph.
+5. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/01-foundations/1.7-how-llms-work/review.md: History open item 1 still lists a 'Should fix' for check 4j that is itself wrong. P(cap at 3) = 0.34, so 'about 34%' and 'about 680' in exercise.md are correct. FIX: Close History item 1 as 'not a defect (0.34 verified)'. Leave exercise.md 4j unchanged.
+
+## History
+
+### deepening pass, 2026-11-27 (superseded)
 
 - Status: PASS with minor items
 - Review rounds: 2
@@ -63,7 +80,6 @@ Edited in /Users/coschool/Documents/Agentic_AI_engg/lessons/01-foundations/1.7-h
 
 I could not use Grep, so I read DEPTH_AUDIT.md directly. I did not open CODE_CHECK.md; code-check.md showed no defects, so no fixes were made. The thinking block type name "thinking" is the fake's own.
 
-## History
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3

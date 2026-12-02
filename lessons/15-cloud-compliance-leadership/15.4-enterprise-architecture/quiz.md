@@ -97,7 +97,7 @@ Also acceptable: no bad consequences, if the example had none.
 
 **Q10 — Model answer.** "This reference architecture draws on three projects. That is a small sample, so confidence levels are stated in each record." Two others: the multi-agent patterns and agent governance products are Emerging and vendor pages are on update cycles (the Microsoft page is on a 180-day cycle), so date the document and the sources; and vendor guidance has a vendor's scope (the AWS lens covers Bedrock and SageMaker AI; the Azure and Google pages describe their own platforms), so take the ideas and check before copying product choices. Also acceptable: pillars trade against each other. (7.)
 
-**Q11 (added 2026-11, deepening) — stop and alert.** The code says the monthly spend cap was reached. There is no `retry-after`, and SDK retries fail until access resumes at 00:00 UTC on the first of next month. A loop that treats it as a normal 429 spins for weeks and hides the real problem. Read the error code, raise a distinct error, alert a person. (3.7, mistake 15.)
+**Q11 (added 2026-11, deepening) — stop and alert.** The code says the monthly spend cap was reached. There is no `retry-after`, and SDK retries fail until access resumes (the 1st at 00:00 UTC, or sooner after a tier increase, which a person requests). A loop that treats it as a normal 429 spins for weeks and hides the real problem. Read the error code, raise a distinct error, alert a person. (3.7, mistake 15.)
 
 **Q12 — 2 percent.** 14.4 x 1 hour = 14.4 hours of budget; 14.4 / 720 hours = 2 percent (the 720 comes from the 30-day assumption). The short window stops a page for an incident that is already over: the long window can still show a high burn while the last 5 minutes are healthy. (3.7, lab Step 12.)
 

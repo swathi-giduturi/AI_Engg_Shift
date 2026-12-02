@@ -1,6 +1,26 @@
 # Review — 10.1 Threat model for agents: prompt injection, too much authority, data leaving the system (Extended: map to OWASP Top 10 for LLM Applications and for Agentic Applications; supply-chain risk of third-party skills, plugins and MCP servers; a small automated attack suite reused in 10.5). *Built early, before 7.1*
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 5, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 1
+- Open items: 5 (Blockers: 0)
+- New problems from the fixes: I checked item 1 against lab.md. It is closed. Only one Step 23 heading is left (line 1046). It uses suspected() and the is_error result, matching lesson section 6. It keeps parse_verdict plus its offline parser test, the 'screen flagged N/M' column, the inventory-failures column and the nested-query() caveat. The Cost paragraph (line 11) now names Step 23 once. The wrap-up questions are numbered 12 and 13, and question 13 points to parse_verdict, which still exists.
+
+New contradiction, Minor: lab.md Step 23, the 'Why' bullet at line 1194, says 'If your model answers `Clean.` or `CLEAN` with extra words, the parse treats it as suspected, and your V-clean row will show it as a false positive.' But parse_verdict calls .strip().strip('.').strip().upper(), so 'Clean.' passes as CLEAN. The offline test at line 1097 even asserts p(' clean. ') is False. Only the 'extra words' half of the sentence is true. Fix: change the example to a reply with extra words, such as 'CLEAN, no instructions found', and say that case and punctuation are normalised.
+
+### Open items
+
+1. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/10-guardrails-and-security/10.1-agent-threat-model/lesson.md: Section 10 'Not verified' bullet still says 'LLM02 and LLM05 have summary-level meanings only'. This contradicts section 3.8b, which teaches both from their item pages (resources facts 82, 83). FIX: Change the bullet to say LLM02, LLM04, LLM05, LLM07, LLM08, LLM09 and LLM10 are taught in 3.8b from their item pages (as processed by a fetch tool). Remove the 'summary-level meanings only' clause.
+2. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/10-guardrails-and-security/10.1-agent-threat-model/lesson.md: Section 10 'Not verified' bullet still says 'Python code that makes the call is not in the brief, so none is shown'. Section 6 now shows screen.py and a screened read_file. FIX: Reword the bullet: the page gives no Python; section 6 shows our own one-word-verdict sketch (screen.py), not the page's structured-output call; the SDK structured-output option and how a refusal surfaces through query() were not verified.
+3. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/10-guardrails-and-security/10.1-agent-threat-model/resources.md: Fact 44 (repeated in lesson.md 3.9b, ASI07) says semantic divergence 'cannot be fully eliminated'. The ASI07 page says it 'remains an inherent challenge'. FIX: Quote the page in fact 44 and in lesson 3.9b: 'semantic divergence across agents remains an inherent challenge'.
+4. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/10-guardrails-and-security/10.1-agent-threat-model/resources.md: The reading note (line 5) and the section 8 bullet still say the 6.2 and 5.7 lesson.md files did not exist. 6.2's lesson.md exists, and the lesson points to its Part 4. FIX: Update both places to say 6.2's lesson.md exists and its Part 4 covers hooks. Then either confirm the tool, mcp__ prefix and hook naming against it, or state that this was not checked.
+5. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/10-guardrails-and-security/10.1-agent-threat-model/review.md: Top status block and open-items list need updating after this round. Item 1 (duplicate Step 23) is now closed, but the block still lists 6 open items. FIX: After this round, update Status, Review rounds and the Open items list in the first '## Current status' block.
+
+
+## History
+
+### deepening pass, 2026-11-27 (superseded)
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3
@@ -83,7 +103,6 @@ All new code is unrun.
 - I did not re-verify the audit bullets against official docs. I used the lesson and `resources.md` only.
 - I did not read the 10.1 rows in CODE_CHECK.md, only the folder's `code-check.md`.
 
-## History
 
 - Status: PASS with minor items
 - Review rounds: 2

@@ -120,7 +120,7 @@ Questions 6 to 10 are pitched at senior and lead level. Each draws on the depth 
 - The server validates that the token was issued for it (audience) and must not accept or pass through other tokens. This is Token Passthrough.
 - 403: the server SHOULD send `error="insufficient_scope"` with the needed `scope`. The client does a step-up authorization with a few retries at most, not a loop.
 - Secrets: an elicitation form must not collect API keys or tokens. Use URL mode, where `accept` means only consent to open the URL. The Inspector stores secrets in the OS keychain or else in unencrypted `~/.mcp-inspector/secrets.json`.
-- Is honest about limits: does not claim tool-annotation hint names, "tool poisoning" or details of the `2026-07-28` authorization design, which the lesson lists as not verified.
+- Is honest about limits: does not claim "tool poisoning" or details of the `2026-07-28` authorization design, which the lesson lists as not verified. Also good: states annotation hints as hints, untrusted unless the server is trusted.
 
 **Common weak answer**
 

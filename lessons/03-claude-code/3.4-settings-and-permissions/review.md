@@ -1,6 +1,20 @@
 # Review — 3.4 Settings, permission modes and permission rules
 
-## Current status (blocker fix round 2, 2026-11-27)
+## Current status (fix round 5, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 1
+- Open items: 2 (Blockers: 0)
+- New problems from the fixes: One Minor problem, also listed under stillOpen. The fix ties the 'repository allowedDomains is ignored' effect to v2.1.219, in lesson.md Concept R line 361 and solution.md C.3 line 478. The sandboxing page gives v2.1.219 for strictAllowlist itself, but the table 'Locks that apply without an admin-required sandbox' says 'Requires Claude Code v2.1.285 or later.' resources.md fact 35 leaves out the v2.1.285 line. Item 2 (Should fix) is closed. resources.md fact 35 now quotes the table's third column. solution.md C.1, C.2 and C.3 state the effect and the draft carries its own allowedDomains. exercise.md J13, R7 and the constraint at line 644 require the managed list. Check E9 checks the list and the total stays at 54. rubric M16 and the gap bullets match, and lesson.md line 361 has the side-effect clause. I confirmed the table row and the Strict allowlist bullet on https://code.claude.com/docs/en/sandboxing (matched).
+
+### Open items
+
+1. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/03-claude-code/3.4-settings-and-permissions/code-check.md: Left alone on purpose (Minor). Block 3 (line 59) still records '53 PASS lines, 0 FAIL lines, `53 passed, 0 failed`' and block 5 (line 61) still says 'ran all 53 checks'. check_part5.py now has 54 checks, and E9 changed again in this round (it now also requires the managed allowedDomains list). exercise.md line 805, solution.md C.4 lines 585-588 and rubric M14 all say 54, so the recorded run does not match the current kit. FIX: Rerun check_part5.py against the current solution.md C.1, C.3 and C.4 files and record the real output on lines 59 and 61. If it cannot be rerun, mark both rows as runs made before the 2026-11-27 and 2026-12-02 fixes that have not been repeated. Do not just change 53 to 54.
+2. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/03-claude-code/3.4-settings-and-permissions/lesson.md (also solution.md C.3 line 478, resources.md fact 35): New problem from the item 2 fix. lesson.md Concept R line 361 says a project list such as pypi.org 'no longer counts, and the page requires Claude Code v2.1.219 or later'. solution.md C.3 line 478 says 'The page ties this lock to v2.1.219'. On the sandboxing page, v2.1.219 is the minimum version for strictAllowlist itself (Strict allowlist bullet). The table 'Locks that apply without an admin-required sandbox', which says a repository's allowedDomains is ignored, gives its own minimum: 'Requires Claude Code v2.1.285 or later.' So the version given for ignoring the repository list is wrong. resources.md fact 35 does not record v2.1.285. The practical advice (repeat the allowedDomains list in the managed draft) is still correct for every version. FIX: In resources.md fact 35, add the table intro sentence 'Requires Claude Code v2.1.285 or later.' with its URL. In lesson.md line 361 and solution.md C.3 line 478, say that strictAllowlist needs v2.1.219+ and that ignoring the repository's allowedDomains (the locks table) needs v2.1.285+.
+
+## History
+
+### blocker fix round 2, 2026-11-27 (superseded)
 
 - Status: USABLE (items open, no blockers)
 - Items closed in this round: 1
@@ -15,7 +29,6 @@ Item 1 (the Blocker) is closed. resources.md facts 35 and 36, lesson.md Concept 
 2. [Should fix] /Users/coschool/Documents/Agentic_AI_engg/lessons/03-claude-code/3.4-settings-and-permissions/solution.md: New problem from the item 1 fix. The fix is in C.3 (line 477 'How the project file's allowedDomains list combines with a managed strictAllowlist was not checked', and line 482 'This draft does not repeat allowedDomains'), C.2 (the allowedDomains bullet, 'the minimum that lets pip install work'), exercise.md R6/R7 and resources.md fact 35. The sandboxing page answers the question that C.3 leaves open. Its table 'Locks that apply without an admin-required sandbox' gives this row: `network.strictAllowlist`, set in 'Managed settings, `--settings`, user settings', makes Claude Code ignore 'The proxy ports, `allowedDomains`, and `WebFetch(domain:...)` allow rules' in a repository's settings. The page's Strict allowlist bullet also says the lock 'covers a repository's entries'. So once the reference managed draft is delivered, the project file's pypi.org and files.pythonhosted.org entries are ignored. pip install would then be refused in every mode, which defeats R6's purpose of letting packages install. resources.md fact 35 quotes only the 'Where you set it' column of that table, not the 'What Claude Code ignores' column. FIX: 1) resources.md fact 35: add the table row's third column ('The proxy ports, `allowedDomains`, and `WebFetch(domain:...)` allow rules'), with the URL. 2) solution.md C.3: replace the 'not checked' sentence with the sourced fact. Add `"allowedDomains": ["pypi.org", "files.pythonhosted.org"]` under the draft's sandbox.network, or state plainly that with this draft, pip install from the project list is refused. Reword line 482's 'only network key' to match. 3) exercise.md R7/J13: require the managed draft to carry its own allowedDomains list, or warn that the repository list is ignored under the lock. Optionally extend E9, but keep the total count in step with exercise, solution C.4, rubric M14 and code-check. 4) Add one clause to lesson Concept R line 361: with strictAllowlist on, a repository's allowedDomains are ignored.
 
 
-## History
 
 ### blocker fix round, 2026-11-27 (superseded)
 

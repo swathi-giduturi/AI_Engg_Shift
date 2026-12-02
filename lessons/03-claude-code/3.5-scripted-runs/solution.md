@@ -728,6 +728,8 @@ All 32 lines start with `PASS`: 5 for `parse_stream` (1a to 1e), 6 for the comma
 
 **Symptom 7.** The run itself is healthy. An MCP entry that fails validation is skipped and the run "continues and exits cleanly", with no warning when stderr is captured. The result says `success`, there is a cost and a turn count, and the exit code is 0. The only report of the skipped server is `mcp_server_errors` in `system/init`, and the reader never looks at the `init` event. The tool simply never exists for the run. `--strict-mcp-config` does not help here (this lesson's reading, not a documented statement): it limits which servers load, and the docs give no sign that it makes a broken entry loud.
 
+Scope of the gate: the headless page describes `mcp_server_errors` as `--mcp-config` entries skipped by config validation. That is why `build_command` in the debug file passes `--mcp-config ./mcp.json`. Without that flag, `--bare` loads no MCP server at all, and the array would always be empty. The page also says affected servers are absent from `mcp_servers`, so the documented second check is that the server the job needs appears in `mcp_servers`.
+
 ### F.3 The fix
 
 Replace the last-line parsing with a loop over all lines that keeps the `init` event and the last `result` event, then gate on `init` before the failure test:
@@ -749,6 +751,9 @@ Replace the last-line parsing with a loop over all lines that keeps the `init` e
 
     if init is not None and (init.get("mcp_server_errors") or init.get("plugin_errors")):
         return 1, "init reported MCP or plugin errors", None
+    loaded = {s.get("name") for s in (init or {}).get("mcp_servers") or [] if isinstance(s, dict)}
+    if init is not None and not set(EXPECTED_SERVERS) <= loaded:
+        return 1, "an expected MCP server is absent from mcp_servers", None
     if result is None:
         return 1, f"exit {proc.returncode}, no result message: {proc.stderr[:200]}", None
     if proc.returncode != 0 or result.get("is_error"):
@@ -756,7 +761,7 @@ Replace the last-line parsing with a loop over all lines that keeps the `init` e
     return 0, "ok", {"cost": result.get("total_cost_usd"), "turns": result.get("num_turns")}
 ```
 
-This replaces everything from `lines = [...]` down to the final `return`. Keep `build_command` and the timeout handling as they are.
+This replaces everything from `lines = [...]` down to the final `return`. Keep `build_command` and the timeout handling as they are. Add one module-level constant, `EXPECTED_SERVERS`, the names of the servers in `mcp.json` that the job needs. For a real job set it to those names. For the offline repro set it to `()` (an empty tuple), because `fake_stream.py` always prints `"mcp_servers": []`, so a non-empty list would also fail scenario 6. This means the offline run proves only the `mcp_server_errors` gate. The `mcp_servers` check is the documented complement, and you can test it by hand by editing the fake's init line.
 
 ### F.4 Expected output after the fix
 
@@ -779,5 +784,6 @@ The `garbage` scenario (a non-JSON line in the middle) still gives exit code 0, 
 - **Wrong fix for 6:** replacing `.get` with `["total_cost_usd"]` so that it crashes loudly. A crash on a good night is as bad as silence on a bad one, and it would also crash on a legitimate error result that has no `result` field. The right move is to find the right event.
 - **Wrong fix for 7:** `--strict-mcp-config` alone, or reading stderr. Stderr may be redirected, and the lesson says no warning is printed when it is captured.
 - **Wrong fix for 7:** checking the final `result` for a problem. It says `success`.
+- **Wrong fix for 7:** removing `--mcp-config` or `--bare` from `build_command`. The job needs its servers, so the command is right. Also, the `mcp_server_errors` gate catches only entries passed with `--mcp-config`. A server that never appears in `mcp_servers` for any other reason is what the second check is for.
 
-**What was not a fault.** `--bare` with no hook needed, `--permission-mode dontAsk`, both limits and the timeout are correct for this job. The reader checks the process exit code and `is_error`, as in Part A. It does not validate a schema, because this job asks for none. A real nightly job that needs data should add `--json-schema` and the `structured_output` check from Part A.
+**What was not a fault.** `--bare` with no hook needed, `--strict-mcp-config` with `--mcp-config ./mcp.json`, `--permission-mode dontAsk`, both limits and the timeout are correct for this job. The reader checks the process exit code and `is_error`, as in Part A. It does not validate a schema, because this job asks for none. A real nightly job that needs data should add `--json-schema` and the `structured_output` check from Part A.

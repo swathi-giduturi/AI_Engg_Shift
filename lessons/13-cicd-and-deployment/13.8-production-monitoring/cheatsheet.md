@@ -171,6 +171,8 @@ Fault toggles in the demo: file `FAULT_ERROR` (every run fails), file `FAULT_SLO
 - `ResultMessage.subtype`: `success`, `error_max_turns`, `error_max_budget_usd`, `error_during_execution`, `error_max_structured_output_retries`. Fields `total_cost_usd`, `usage`, `model_usage` optional in Python. Budget cap can overshoot.
 - Claude Code events (logs, not metrics): `claude_code.tool_result` (`success`, `error_type`), `claude_code.api_request`, `claude_code.api_error` (`attempt`, `status_code`).
 - OTel GenAI `gen_ai.invoke_agent.*` metrics: status Development, names may change.
+- Tool-call error rate (own service; counter and query are ours): `agent_tool_calls_total{tool, outcome}`; `sum by (tool) (rate(agent_tool_calls_total{outcome="error"}[5m])) / sum by (tool) (rate(agent_tool_calls_total[5m]))`. A failed tool sends `tool_result` with `is_error: true` and does not raise; the model reads it and may retry, so limit retries. Server tools send no `is_error` (handle-tool-calls page).
+- Per request (ours): USD `sum(rate(agent_cost_usd_total[1h])) / sum(rate(agent_requests_total[1h]))`; input tokens `sum(rate(agent_input_tokens_total[1h])) / sum(rate(agent_requests_total[1h]))`. Flat while traffic moves = more traffic; rising = dearer requests.
 
 **Alertmanager**
 - Route: `receiver`, `group_by` (`...` = no grouping), `matchers`, `continue` (default false), `routes`, `group_wait` 30s, `group_interval` 5m, `repeat_interval` 4h.

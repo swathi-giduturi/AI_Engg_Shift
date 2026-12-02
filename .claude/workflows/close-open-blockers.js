@@ -11,6 +11,10 @@ export const meta = {
 }
 const ROOT = (args && args.root) || '.'   // optional: args.root = absolute path of this project folder
 const folders = (args && Array.isArray(args.folders)) ? args.folders : []
+const DATE = (args && args.date) || 'today'
+// args.scope = 'should': work only on [Blocker] and [Should fix] items and leave [Minor] items alone (they stay listed).
+const SCOPE = (args && args.scope === 'should')
+  ? ` Work ONLY on items marked [Blocker] or [Should fix]. Do not change anything for [Minor] items: leave them exactly as they are.` : ''
 const CHECK_SCHEMA = {
   type: 'object',
   properties: {
@@ -24,7 +28,7 @@ const CHECK_SCHEMA = {
   required: ['blockersOpen', 'stillOpen', 'closed', 'newProblems'],
 }
 const base = f => `Topic folder: ${ROOT}/lessons/${f}/. Read review.md there: the FIRST block whose heading starts "## Current status" lists "Open items", any "Audit gaps still open" and any "New problems from the fixes" ` +
-  `(everything below "## History" is old; ignore it). These items are the work list. Quality and accuracy come first: never invent a fact, version, output or source. Use Edit for changes; keep all other content.`
+  `(everything below "## History" is old; ignore it). If that first block has no numbered "Open items" list (for example a block about a lesson rewrite), use the nearest superseded block's list instead, and check each item against the current files: an item the rewrite already resolved counts as closed. These items are the work list.${SCOPE} Quality and accuracy come first: never invent a fact, version, output or source. Use Edit for changes; keep all other content.`
 
 const results = await pipeline(
   folders,
@@ -47,13 +51,13 @@ const results = await pipeline(
   },
   async (p, f) => ({ ...p, check: await agent(
     `${base(f)}\n\nThe team has just tried to close these items. Check each one against the files and, for sourced claims, against the cited page. ` +
-    `Return the items that are still open (with severity), the number closed, and any new contradiction the fixes introduced (put "none" if none). Do not review the rest of the topic.`,
+    `Return ALL items that are still open (with severity), including any [Minor] items that were deliberately left alone, the number of [Blocker] and [Should fix] items closed, and any new contradiction the fixes introduced (put "none" if none). Do not review the rest of the topic.`,
     { agentType: 'content-reviewer', phase: 'Re-review', schema: CHECK_SCHEMA, label: `check ${f.split('/')[1]}` }) }),
   async (p, f) => {
     const c = p.check
     const open = c ? c.stillOpen : []
     const status = !c ? 'NOT RE-CHECKED' : c.blockersOpen > 0 ? 'NEEDS FIX (blockers open)' : open.length ? 'USABLE (items open, no blockers)' : 'PASS'
-    const block = `## Current status (blocker fix round ${(args && args.round) || 1}, 2026-11-27)\n\n- Status: ${status}\n- Items closed in this round: ${c ? c.closed : 'unknown'}\n` +
+    const block = `## Current status (fix round ${(args && args.round) || 1}, ${DATE})\n\n- Status: ${status}\n- Items closed in this round: ${c ? c.closed : 'unknown'}\n` +
       `- Open items: ${open.length} (Blockers: ${c ? c.blockersOpen : 'unknown'})\n- New problems from the fixes: ${c ? c.newProblems : 'not checked'}\n\n### Open items\n\n` +
       `${open.length ? open.map((o, i) => `${i + 1}. [${o.severity}] ${o.file}: ${o.problem} FIX: ${o.fix}`).join('\n') : 'None.'}\n`
     await agent(`Edit ${ROOT}/lessons/${f}/review.md. Insert the NEW BLOCK below, copied exactly, directly after the first title line (the line starting "# Review"). ` +

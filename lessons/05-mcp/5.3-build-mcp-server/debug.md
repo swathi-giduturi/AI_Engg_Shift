@@ -159,7 +159,7 @@ These are written as bug reports from made-up users. They describe what was seen
 
 ## Reproduce the symptoms (free)
 
-**Do symptom 1 first, and fix it before the others.** Its cause may also stop the Inspector from working.
+**Do symptom 1 first, and fix it before the others.** Its cause may upset some clients. Whether the Inspector still connects with the code as given is for you to record.
 
 ### Symptom 1
 
@@ -232,7 +232,7 @@ npx @modelcontextprotocol/inspector --cli uv run buggy_server.py --method tools/
 echo "exit code: $?"
 ```
 
-Run all three with the code as given, and again after each fix. Write down the exit code and the printed text each time, and say which one of the three runs changed after which fix. Before you run them, predict: does the first command even connect with the code as given?
+Run all three with the code as given, and again after each fix. Write down the exit code and the printed text each time, and say which one of the three runs changed after which fix. Before you run them, predict: does the first command even connect with the code as given? Then record whether it did connect and list the tools. A client may log a parse error for the stray stdout line and still connect, so do not assume the code as given fails to connect.
 
 Then do Part 2, or compare your work with `solution.md`.
 

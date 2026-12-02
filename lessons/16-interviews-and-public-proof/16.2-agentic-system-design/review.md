@@ -1,6 +1,25 @@
 # Review — 16.2 System design for agentic systems, with the interview notes pulled together
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 5, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 1
+- Open items: 7 (Blockers: 0)
+- New problems from the fixes: none
+
+### Open items
+
+1. [Minor] lesson.md: Section 4.9 isolation table, Docker row overhead cell still says 'Not rated in this brief' (line 531), but resources.md item 60 records the page's row as Setup dependent / Low / Medium and the shared-host-kernel escape risk. FIX: Change the cell to 'Low (complexity Medium)' and add one line cited to secure-deployment: containers share the host kernel, so a kernel vulnerability could allow container escape.
+2. [Minor] solution.md: Part 4 3A 'Containment' (line 493) still says Docker shares the host kernel '(content team's note, not from the brief)', but resources.md item 60 sources this. FIX: Replace the parenthetical with a citation to the secure-deployment page (resources.md item 60).
+3. [Minor] solution.md: Part 1 Deep dive 1 (line 78) says a knowledge base is 'far larger than any window', which contradicts the 150,000-token base assumed in Part 4 3A. FIX: Reword it as an assumption (for example, 'if the base is larger than about 200,000 tokens') or link to the 3A prompt-vs-RAG decision.
+4. [Minor] lesson.md: Section 5 intro (line 666, 'none has been run') and section 4.5 (line 345, 'hand arithmetic, not run output') contradict code-check.md, which records the offline samples as run and passed on 2026-11-27. FIX: Replace both with: 'The offline samples were run by the code checker on 2026-11-27 (see code-check.md); the live API samples in 4.6, 4.8 and 4.11 were not run.'
+5. [Minor] quiz.md: Question 12 (line 29) still says 'with no retry-after header' and asks for both error_code values. The answer for ramp_limit_exceeded is incomplete: the rate-limits page says to wait at least retry-after first. FIX: Remove the retry-after clue or ask which value fits it. Add the ramp-limit steps to the answer: wait at least retry-after, hold traffic where requests succeed, raise by at most one step per minute, and start bulk jobs at a low rate.
+6. [Minor] lesson.md: Section 4.4 architecture and 'Facts behind the boxes' still never mention the secret-manager option for ANTHROPIC_API_KEY that the hosting page gives. Only the proxy option is shown. FIX: Add a fact line cited to the hosting page that names both options (a key from a secret manager in the environment, or a proxy via ANTHROPIC_BASE_URL) and says which one keeps the key out of the agent's reach.
+7. [Minor] cheatsheet.md: Section 9 Isolation bullet (line 153) still says 'sandbox runtime (low overhead)'. The source says 'very low', and Docker has no rating. FIX: Write 'sandbox runtime (very low overhead), Docker (setup dependent, low overhead, shares host kernel)'.
+
+## History
+
+### deepening pass, 2026-11-27 (superseded)
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3
@@ -84,7 +103,6 @@ Could not do:
 - The Part 3 400 status for a token in the query and the 403 header layout are not in resources.md. They are marked as my own choices.
 - A module-by-module summary of modules 1-14 is not sourced, so Step 28 has the learner build it.
 
-## History
 
 - Status: PASS with minor items
 - Review rounds: 1

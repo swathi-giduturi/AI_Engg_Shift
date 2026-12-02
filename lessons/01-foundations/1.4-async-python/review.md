@@ -1,6 +1,26 @@
 # Review — 1.4 Async code
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 5, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 2
+- Open items: 1 (Blockers: 0)
+- New problems from the fixes: none
+
+### Open items
+
+1. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/01-foundations/1.4-async-python/lesson.md: The table in 'Sources and what could not be verified' > 'Source list' (around lines 1235-1258) has only Title/URL/Covers/Rating columns. CLAUDE.md section 3 requires Prerequisites and Time for every resource. This item was left alone on purpose because it is Minor. FIX: Add Prerequisites and Time columns. Copy the values already in resources.md section 5 (for example Queues: Tasks, 15 min; contextlib: with statements, 15 min). Fill the same columns for the aiolimiter PyPI row.
+
+## History
+
+### lesson rewritten for teaching quality, 2026-12-02 (superseded)
+
+- Status: USABLE (items open, no blockers)
+- What changed: `lesson.md` was rewritten (mental model first, one idea at a time, source labels kept short and inline, deepening material woven in). The previous lesson is in Git history (commit 1a9ee15). The practice files were not rewritten; the lesson ends with a table that maps the old section and sample names they use to the new headings.
+- Review: The first review said FIX FIRST (three blocking items); the final fixes were applied but not re-reviewed. Two independent reviews checked it against the original and the sources; every lost fact they listed was restored.
+- Open items: the final fixes need one more check, and `lab.md`, `quiz.md`, `debug.md` and `solution.md` still use the old section names (the mapping table covers them).
+
+### deepening pass, 2026-11-27 (superseded)
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3
@@ -68,7 +88,6 @@ None.
   Code-check fixes: the lab's unmarked-test step now says "failed, not skipped". I also added the observed SyntaxError and debug-mode wording to the lab.
   Not done: the DEPTH_AUDIT.md "#### 1.4" section could not be searched, because Grep is disabled. I worked from the lesson and resources instead. CODE_CHECK.md was not read, only the folder's code-check.md. None of the new code was run, so its expected outputs come from reading the docs.
   
-## History
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3

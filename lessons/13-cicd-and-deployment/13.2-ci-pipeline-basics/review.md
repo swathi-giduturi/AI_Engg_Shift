@@ -1,6 +1,45 @@
-# Review — 13.9 Debugging production failures and continuous improvement: runbooks, incident reviews, turning failures into evaluation tasks
+# Review — 13.2 CI pipeline basics: running tests and Claude in GitHub Actions
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 6, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 3
+- Open items: 7 (Blockers: 0)
+- New problems from the fixes: none
+
+### Open items
+
+1. [Minor] lesson.md 3.12 (line 188), exercise.md B2 req 4, quiz.md Q13, solution.md (~276), resources.md fact 45: Still says `github.event.pull_request.title` is not confirmed on a page, but the secure-use page uses exactly `TITLE: ${{ github.event.pull_request.title }}`. FIX: Add the path to resources fact 45 and remove the hedges.
+2. [Minor] lesson.md mistake 20 (line 917), quiz.md Q15 answer: Says a step using `github.base_ref` 'fails on queued merges'. In Sample 4 an empty BASE_REF makes git diff exit non-zero, `||` writes code=true, so tests always run. FIX: Say the diff cannot work and the error path marks code as changed, so tests always run (unverified).
+3. [Minor] lesson.md section 4 item 3 (line 334), resources.md fact 31: 'Do not use path or branch filtering to skip a workflow that is required' is presented as GitHub advice. The page says only 'Avoid requiring workflows that can be skipped'. FIX: Mark the second sentence as a paraphrase.
+4. [Minor] solution.md line 396, code-check.md rows 6-7: Says the summary line is the only change, but the symptom-4 check was added too. code-check.md still records the old five-check run. FIX: Say there are two changes, mark rows 6-7 as superseded, and note that the six-check version has not been run.
+5. [Minor] debug.md line 19: Suggests copying the lab project, but the lab has no `test_discount_never_negative` and no src/ or tests/ folders, so symptom 4 cannot be seen. FIX: Tell the learner to add that failing test and put the code under src/ and tests/.
+6. [Minor] quiz.md answer 2 (line 50): Still says `schedule` runs 'in UTC'. UTC is only the default, because a `timezone` key exists. The lesson and cheatsheet now say 'UTC by default'. FIX: Write 'UTC by default'.
+7. [Minor] lesson.md Sample 6 caller (line 597), Sample 4, solution.md gate workflow: Sample 6 uses `secrets: inherit` for a workflow that needs no secrets, against the least-access advice. Sample 4 and the solution gate set no `permissions`. FIX: Drop `secrets: inherit` or say why it is there. Add `permissions: contents: read` to Sample 4 and the solution gate workflow.
+
+## History
+
+### fresh review after a misfiled record, 2026-12-02 (superseded)
+
+- Status: USABLE (items open, no blockers)
+- Open items: 10 (Blockers: 0; Should fix: 3)
+- Why this block exists: the review file of this topic had been overwritten on 2026-11-27 with the record of topic 13.9. A fresh read-only review of the current files was done on 2026-12-02. The misfiled record is kept below under History.
+- Links checked: GitHub troubleshooting-required-status-checks, secure-use and events pages: matched, one wording point noted
+
+### Open items
+
+1. [Should fix] lesson.md Sample 4 gate job and the note under it (~lines 511-526): the lesson gate uses `test "$TEST_RESULT" != "failure"`, so a cancelled test passes the gate; the prose says it fails if test failed; the solution gate and lab B4 reject cancelled. The note also says the solution accepts `skipped` for `changes`, which is no longer true. FIX: use `case "$TEST_RESULT" in success|skipped) ;; *) exit 1 ;; esac` as the solution does and delete the stale note sentence.
+2. [Should fix] cheatsheet.md line 156, interview.md Q8 (line 140): both say the behaviour for a missing or misspelled environment name is "not verified", but lesson 3.13, resources fact 50d and lab B6 quote the managing-environments page: it creates a new environment. Interview line 140 repeats a caveat twice. FIX: replace both with the sourced behaviour (a typo makes a new, unprotected environment, so the job runs with no reviewer) and delete the duplicated sentence.
+3. [Should fix] lesson.md "Not run by the content team - you will run and verify it in the lab" lines under 3.15 (merge_group), Samples 6, 6b, 7, 8 and the self-hosted runs-on blocks: no lab step runs any of these; Sample 7 says "treat it as read-only", contradicting the line; Sample 6b says to remove the checkout and read the error but no lab step does that. FIX: change the line to "Not run by the content team - read-only, no lab step" for these blocks, or add lab steps for 6b and 8.
+4. [Minor] lesson.md 3.12 (~188), exercise.md B2 requirement 4, quiz.md Q13, solution.md (~276), resources fact 45: all say `github.event.pull_request.title` is "not confirmed on a page"; the secure-use page uses exactly `TITLE: ${{ github.event.pull_request.title }}`. FIX: add it to resources fact 45 and remove the hedges.
+5. [Minor] lesson.md mistake 20, quiz.md Q15 answer: says a step using `github.base_ref` "fails on queued merges"; in Sample 4 an empty BASE_REF makes `git diff` exit non-zero, `||` writes `code=true`, so tests always run (reviewer reading of git, unsourced). FIX: say the diff cannot work and the error path marks code as changed so tests always run (unverified).
+6. [Minor] lesson.md section 4 item 3 (~334), resources fact 31: "Do not use path or branch filtering to skip a workflow that is required" is presented as GitHub advice; the page says only "Avoid requiring workflows that can be skipped". FIX: mark the second sentence as a paraphrase.
+7. [Minor] solution.md line 396, code-check.md rows 6-7: says the summary line is the only change but the symptom-4 check was added too; code-check still records the old five-check run. FIX: say two changes, mark rows 6-7 superseded and note the six-check version has not been run.
+8. [Minor] debug.md line 19: suggests copying the lab project but the lab has no `test_discount_never_negative` and no `src/` or `tests/` folders, so symptom 4 can never be seen. FIX: say the learner must add that failing test and put the code under `src/` and `tests/`.
+9. [Minor] quiz.md answer 2, cheatsheet.md Triggers line: say `schedule` runs "in UTC"; UTC is only the default (a `timezone` key exists). FIX: write "UTC by default".
+10. [Minor] lesson.md Sample 6 caller and Sample 4, solution gate workflow: Sample 6 uses `secrets: inherit` for a workflow that needs no secrets, contradicting the least-access advice; Sample 4 and the solution gate set no `permissions`. FIX: drop `secrets: inherit` or say why; add `permissions: contents: read` to Sample 4 and the solution gate workflow.
+
+### Misfiled record (belongs to topic 13.9; written here by mistake on 2026-11-27)
 
 - Status: PASS with minor items
 - Review rounds: 3
@@ -61,7 +100,6 @@ None.
   
   The sampling step is a plain-Python stand-in, not the real Collector. The `anthropic` check in lab step 16 is optional and was not verified.
 
-## History
 
 ## Current status (blocker fix round 1, 2026-11-27)
 

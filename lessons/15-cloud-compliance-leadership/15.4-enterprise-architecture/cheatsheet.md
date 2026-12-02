@@ -131,7 +131,7 @@ All numbers are vendor limits or examples as of 2026-11-27, not targets. Re-read
 **Availability and scale**
 - SLO = target for an SLI; error budget = rate SLO can be missed; burn rate 1 = budget used exactly at window end.
 - 99.9% SLO alerts: page 14.4 (1h/5m, 2%), page 6 (6h/30m, 5%), ticket 1 (3d/6h, 10%).
-- Claude limits: RPM, ITPM, OTPM, token bucket. Cached reads do not count toward ITPM. Ramp limit: `ramp_limit_exceeded`, raise one step per minute. Spend cap: `enforced_spend_limit_reached`, no `retry-after`, resumes 00:00 UTC on the 1st.
+- Claude limits: RPM, ITPM, OTPM, token bucket. Cached reads do not count toward ITPM. Ramp limit: `ramp_limit_exceeded`, raise one step per minute. Spend cap: `enforced_spend_limit_reached`, no `retry-after`, retries fail until access resumes (the 1st at 00:00 UTC, or sooner after a tier or limit increase requested by a person); alert and stop.
 - 429 rate limit, 500 `api_error`, 504 `timeout_error`, 529 `overloaded_error`. SDK retries 2 times by default (`max_retries`), not inside a stream.
 - Gateway: do not add if it threatens SLOs; try Global/Data Zone routing first. Queue: bound consumers, watch depth, shed at producer, dead-letter queue, idempotent consumers.
 - Cutoff example: 50% errors in 60 s or 5 consecutive timeouts; probe after about 30 s; fallback chain primary, secondary, degraded, manual. A cutoff with no probe never closes.

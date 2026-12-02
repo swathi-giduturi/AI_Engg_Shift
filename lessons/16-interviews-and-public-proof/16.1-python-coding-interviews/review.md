@@ -1,6 +1,24 @@
 # Review — 16.1 Python coding interviews for agent roles: timed problems on loops, async code, parsing, retries and tool handling
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 5, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 1
+- Open items: 6 (Blockers: 0)
+- New problems from the fixes: none. Item 1 is closed. resources.md now has fact 97 (line 147) with the gather order quote, and I confirmed the quote on https://docs.python.org/3/library/asyncio-task.html ('The order of result values corresponds to the order of awaitables in aws.' and 'If all awaitables are completed successfully, the result is an aggregate list of returned values.'). In lesson.md, the Sample 3 bullet (line 583) now quotes and cites asyncio-task. The old section 10 line about the brief not restating it is gone; line 1774 now points to fact 97. One small point, not a contradiction: fact 97 sits after fact 96 at the end of section 1 rather than next to facts 15-22, and it says so ('belongs with facts 15 to 22'). The lab's line 291 remark '(taught in 1.4)' is still accurate.
+
+### Open items
+
+1. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/16-interviews-and-public-proof/16.1-python-coding-interviews/lesson.md: 3.7 SDK retry paragraph (line 138): the gloss '408, 409, 429 and 5xx (any code from 500 up)' is cited only to sdk-python. That page does not contain the gloss. The errors page does ('500 and above'). FIX: Add the [errors](https://platform.claude.com/docs/en/api/errors) link to that sentence, or replace the gloss with the errors-page wording '500 and above'.
+2. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/16-interviews-and-public-proof/16.1-python-coding-interviews/lab.md: Step 18a, change 1 (line 1289): 'Call chunks([1, 2, 3, 4, 5], 0)' does not raise ValueError, because chunks is a generator and its body only runs when iterated. FIX: Change the step to 'Run list(chunks([1, 2, 3, 4, 5], 0))'. Add one sentence saying the error appears only when the generator is iterated.
+3. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/16-interviews-and-public-proof/16.1-python-coding-interviews/solution.md: Part 4, Fault 4 'Why it is a fault': the 'Task exception was never retrieved' mechanism is stated as fact, but resources.md has no source for it. FIX: Mark it as a content-team observation, not from the docs, or remove the sentence. Keep debug.md's hedged 'You may also see'.
+4. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/16-interviews-and-public-proof/16.1-python-coding-interviews/rubric.md: Q9 'Explained aloud' is a self-report with no artefact, so the 'talking through your reasoning' part of the outcome cannot be checked. FIX: In exercise.md Part A, ask for an audio recording or transcript of the first three minutes and the closing 'what I would add'. Score Q9 against lesson 3.2.
+5. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/16-interviews-and-public-proof/16.1-python-coding-interviews/resources.md: Section 8 'Status 2026-11-27' bullet (line 521) says 'Nothing is open in this brief.' This contradicts the unverified items listed in the same section. FIX: Reword to: 'No fix-list items are open; the unverified items listed in this section still stand.'
+6. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/16-interviews-and-public-proof/16.1-python-coding-interviews/lesson.md: Sample 7 is_retryable bullet and 3.9: anthropic.EnforcedSpendLimitReachedError is not mentioned anywhere in the lesson or resources.md, nor is the rule to catch it before RateLimitError. FIX: Add the class and the 'put the narrower class first' example to resources.md fact 89. In lesson 3.9 and Sample 7, add one line telling the learner to catch EnforcedSpendLimitReachedError before RateLimitError and not retry it. Cite https://platform.claude.com/docs/en/api/errors.
+
+## History
+
+### deepening pass, 2026-11-27 (superseded)
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3
@@ -82,7 +100,6 @@ Not done:
 - **code-check.md:** no real defects to fix.
 - **pytest steps:** the install commands and the missing-marker behaviour were never verified in the sources.
 
-## History
 
 - Status: PASS with minor items
 - Review rounds: 1

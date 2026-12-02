@@ -412,9 +412,9 @@ Run it:
 python ask.py
 ```
 
-**A note before you run.** The models overview page in `resources.md` lists Claude Sonnet 5.5 as "Thinking: Adaptive". That means the model may think before it answers. We have not run this. Check the models overview and the current docs for how thinking is counted. Thinking may add non-text blocks to `message.content` (the loop above skips them, because it prints only `text` blocks), and thinking tokens may count toward `max_tokens` and `output_tokens`.
+**A note before you run.** The Claude Sonnet 5.5 overview page in `resources.md` lists Claude Sonnet 5.5 as "Thinking: Adaptive". That means the model may think before it answers. Thinking may add non-text blocks to `message.content` (the loop above skips them, because it prints only `text` blocks). Per the Steering thinking page in `resources.md`, `max_tokens` is a hard cap on total output for the request, thinking and response text combined, and thinking is billed as output inside `output_tokens`. We have not run this code, so the one thing not confirmed is the Python attribute access.
 
-**You should see:** most likely an answer of a few lines or paragraphs, then `end_turn`, then two numbers. The first number is small (the tokens of your one-sentence prompt). The second is larger (the output tokens). It is probably below 1000, but if the model thought first, it may be higher than the visible answer alone would suggest. If you see no text and a `stop_reason` of `max_tokens`, thinking probably used up the cap. Raise `max_tokens` and run again.
+**You should see:** most likely an answer of a few lines or paragraphs, then `end_turn`, then two numbers. The first number is small (the tokens of your one-sentence prompt). The second is larger (the output tokens). It is probably below 1000, but if the model thought first, it may be higher than the visible answer alone would suggest, because thinking tokens are counted in it. If you see no text and a `stop_reason` of `max_tokens`, thinking probably used up the cap. Raise `max_tokens` and run again.
 
 If the last line fails with an `AttributeError`, the attribute names differ from what this lab assumes. We have only seen `usage`, `input_tokens` and `output_tokens` as JSON field names, not as Python attributes. Check the quickstart page in `resources.md`.
 
@@ -440,7 +440,7 @@ If the last line fails with an `AttributeError`, the attribute names differ from
 
 **Do this.** In `ask.py`, change `max_tokens=1000` to `max_tokens=20`. Run it. Then change it back to 1000.
 
-**You should see:** `max_tokens` as the stop reason and an output token count of 20 (or close to it). The text is either a short piece that most likely stops in the middle of a sentence, or empty. An empty text is possible if the model spent the 20 tokens thinking (see the note in step 12). Either way, the cap was hit and the answer is not finished.
+**You should see:** `max_tokens` as the stop reason and an output token count of 20 (or close to it). The text is either a short piece that most likely stops in the middle of a sentence, or empty. An empty text is possible if the model spent the 20 tokens thinking, because the cap covers thinking plus text (see the note in step 12). Either way, the cap was hit and the answer is not finished.
 
 **Why:** `max_tokens` is the "Stop?" box in diagram 2. It caps how many tokens are generated. It does not change which tokens are picked, and it does not make the model write a shorter, complete answer. A cut-off answer can look finished if you only read the text. `stop_reason` is how your code tells the difference. This is common mistake 9.
 

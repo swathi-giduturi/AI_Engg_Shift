@@ -1352,7 +1352,7 @@ Lesson Part 16. Everything here is offline. The "key" is the fake `sk-test-FAKE1
        return key
    ```
 
-2. Run `pytest -q` before you touch any test. Read the failures.
+2. Run `pytest -q test_security.py` before you touch any test. Read the failures. (Name the file: a bare `pytest -q` in `work/` would also run the test files from Steps 11 to 19, which this step does not touch.)
 
 3. Update the old tests. They set only `os.environ["TICKET_API_KEY"]`, which the new function never reads. Add this fixture to `test_security.py`:
 
@@ -1399,9 +1399,9 @@ Lesson Part 16. Everything here is offline. The "key" is the fake `sk-test-FAKE1
        assert "absent" not in str(info.value)       # no path in the message
    ```
 
-5. Run `pytest -q`.
+5. Run `pytest -q test_security.py`.
 
-6. Prove it can fail. In `ticket_status`, temporarily change the error log line to `logger.error("ticket API call failed: %s", exc)`. Run `pytest -q`, then restore the line.
+6. Prove it can fail. In `ticket_status`, temporarily change the error log line to `logger.error("ticket API call failed: %s", exc)`. Run `pytest -q test_security.py`, then restore the line.
 
 **You should see:**
 

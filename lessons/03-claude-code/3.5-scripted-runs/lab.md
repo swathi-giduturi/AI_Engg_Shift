@@ -1042,6 +1042,8 @@ cat err5.txt
 
 Lesson 3.14. The claim to test: the system prompt is built on a conversation's first request and reused on `--resume`, even if you pass different flags.
 
+**First, run `claude --version`.** The CLI reference says that before v2.1.265, passing any system prompt flag also turned recording off unless you passed `--system-prompt-snapshot on`. On a version older than 2.1.265, BANANA on the second run is the expected result, and it does not mean the lesson is wrong. It also says that before v2.1.268, sessions on Amazon Bedrock, Google Cloud's Agent Platform and Microsoft Foundry rebuilt the prompt on every request, and `--system-prompt-snapshot` had no effect there. Write down your version before you start.
+
 **Do this**
 
 ```bash
@@ -1058,7 +1060,7 @@ claude -p "Say hello again." --tools "" --append-system-prompt-file ./style.md \
 ```
 
 **Predict first** what the second reply ends with. Then **24c:** repeat the second command with `--system-prompt-snapshot off` added (v2.1.257 or later) and write down what changes.
-**You should see:** the first reply ends with PINEAPPLE. By the lesson, the second ends with PINEAPPLE too, because the first prompt is reused. With `--system-prompt-snapshot off` the prompt is rebuilt, so BANANA is expected. Model replies vary, so judge by the last word only, and write down what your version did.
+**You should see:** the first reply ends with PINEAPPLE. On v2.1.265 or later (and not on Bedrock, Vertex or Foundry before v2.1.268), the second ends with PINEAPPLE too, because the first prompt is reused. Before v2.1.265, expect BANANA. With `--system-prompt-snapshot off` the prompt is rebuilt, so BANANA is expected. Model replies vary, so judge by the last word only, and write down what your version did.
 
 **Why:** if you "fixed" a prompt file and a resumed job did not change, this is the reason. The append flag kept Claude Code's default prompt, which is why `--tools ""` runs still behave like Claude Code. Replacing the whole prompt with `--system-prompt` would drop tool guidance and safety instructions.
 

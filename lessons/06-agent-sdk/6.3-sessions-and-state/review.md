@@ -1,6 +1,19 @@
 # Review — 6.3 Sessions and state: saving, resuming, recovering
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 5, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 1
+- Open items: 2 (Blockers: 0)
+- New problems from the fixes: none
+
+### Open items
+
+1. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/06-agent-sdk/6.3-sessions-and-state/resources.md: Fact 27, lesson.md section 6 'Duplicates' bullet and lab.md Step 19 MiniStore.append: the dedupe rule leaves out 'keep every entry that has no uuid' and 'a call that times out isn't retried'. MiniStore indexes e["uuid"] directly, so an entry without a uuid raises KeyError. Step 19 also labels the dropped-batch point 'our reasoning', but the session-storage page states it. Left alone on purpose because it is Minor. FIX: Add both rules to fact 27 and to lesson section 6. In Step 19, use e.get("uuid") and skip the dedupe check when there is no uuid. Replace the 'our reasoning' label with the documented quote: 'On a run resumed from the store, a dropped batch has no surviving copy once the run ends.' Cite https://code.claude.com/docs/en/agent-sdk/session-storage.
+2. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/06-agent-sdk/6.3-sessions-and-state/lab.md: The Step 19 intro says the team did not see the Python key and entry types, or whether the methods are async. The session-storage page shows `class SessionStore(Protocol)` with async `append` and `load`, and `SessionKey` as a TypedDict. The learner is not told that the real interface is async. Left alone on purpose because it is Minor. FIX: Replace the sentence with: the real SessionStore is a Protocol whose append and load are async def; SessionKey is a TypedDict (project_key, session_id, optional subpath); MiniStore is synchronous to keep the demo simple. Add the signatures to resources fact 25 with the session-storage URL.
+
+## History
+### deepening pass, 2026-11-27 (superseded)
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3
@@ -68,7 +81,6 @@ Added, all marked "(added 2026-11, deepening)":
 
 Not verified: the real SDK type of the store key and whether its methods are async. The Step 19 `MiniStore` is labelled a stand-in.
 
-## History
 
 ## Current status (deepening pass, 2026-11-27)
 

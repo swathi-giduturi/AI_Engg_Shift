@@ -1,6 +1,21 @@
 # Review — 13.5 Claude Code in a CI pipeline: refactoring, documentation and migration jobs
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 5, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 1
+- Open items: 3 (Blockers: 0)
+- New problems from the fixes: none
+
+### Open items
+
+1. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/13-cicd-and-deployment/13.5-ci-refactor-docs-migration/lesson.md: Section 3.11 model status table (line 180), row claude-sonnet-5-5 / claude-opus-5-5, column 'Retirement' says 'none listed', but the deprecations page gives tentative dates (Sonnet 5.5 'Not sooner than September 28, 2027'; Opus 5.5 'Not sooner than September 22, 2027'). FIX: Replace 'none listed' with the page's tentative dates and add the same dates to resources.md B13.
+2. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/13-cicd-and-deployment/13.5-ci-refactor-docs-migration/lesson.md: Section 5.4 cap step and bullet at line 533 say 'Treat a binary change as a reason to stop', but the 5.4 YAML and the lab step 19 copy have no binary check, unlike solution.md Part 2B split.yml (`git diff --numstat | grep -q '^-'`). FIX: Add `if git diff --numstat | grep -q '^-'; then echo "binary change"; exit 1; fi` to the 5.4 cap step and the lab step 19 copy, matching solution.md Part 2B.
+3. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/13-cicd-and-deployment/13.5-ci-refactor-docs-migration/lesson.md: Part 4 'What to do about it' (line 292): 'For a commit it makes itself, the repository must be checked out on a branch with a remote.' reads as if it refers to the commit create-pull-request makes. The README condition actually applies to commits made by earlier workflow steps. FIX: Reword to: 'If an earlier step commits the changes itself (instead of leaving them uncommitted), the repository must be checked out on a branch with a remote for create-pull-request to pick those commits up.'
+
+## History
+
+### deepening pass, 2026-11-27 (superseded)
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3
@@ -72,7 +87,6 @@ I did not read CODE_CHECK.md because Grep was disabled. code-check.md reports no
 
 The new checkers and scripts are unrun, and diff-cover output is not shown.
 
-## History
 
 ## Current status (deepening pass, 2026-11-27)
 

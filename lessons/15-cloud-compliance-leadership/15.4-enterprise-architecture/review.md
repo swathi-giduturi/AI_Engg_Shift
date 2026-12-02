@@ -1,6 +1,22 @@
 # Review — 15.4 Enterprise architecture for agentic systems: reference patterns, quality requirements, decision records
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 5, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 0
+- Open items: 4 (Blockers: 0)
+- New problems from the fixes: The fix left a split inside the topic. lesson.md (3.7 line 225, mistake 15 line 854), resources.md fact 44, quiz Q11, the cheatsheet and the lab Step 13 'Why' paragraph now say access comes back at 00:00 UTC on the 1st or sooner after a tier increase. The lab Step 13 code note and its expected output (lines 475 and 535) and solution.md line 834 still give only the 1st as the way back. This is listed above as the remaining part of item 1. LINKS CHECKED: https://platform.claude.com/docs/en/api/rate-limits matched: it says 'unless you request a higher limit sooner', 'Moving to a higher tier restores access' and 'Request tier increase'.
+
+### Open items
+
+1. [Should fix] lab.md (Step 13, errors_triage.py line 475 and the 'You should see' line 535); solution.md (Symptom 4 Fault paragraph, line 834): Most of item 1 is fixed. resources.md fact 44, lesson 3.7 and mistake 15, quiz Q11, the cheatsheet and the lab Step 13 'Why' paragraph now give both ways back, and both match the rate-limits page. Two places still say the old thing. The triage() note string in Step 13, and the expected output line copied from it, still read 'retries fail until 00:00 UTC on the 1st'. This is the exact Step 13 triage-note wording the fix named. solution.md line 834 still says retries fail 'until 00:00 UTC on the first of next month' and does not mention a tier or limit increase. So the lab's code and the solution still say something different from the corrected lesson and its source. FIX: In lab.md line 475, change the note string to 'spend cap: no retry-after, retries fail until access resumes (1st 00:00 UTC or after a tier increase)'. Put the same text in the expected-output line 535 so the code and its output still agree. In solution.md line 834, change it to 'retries fail until access resumes (00:00 UTC on the first of next month, or sooner after a person requests a tier or limit increase)'.
+2. [Minor] lesson.md section 3.14 third bullet (line 328); resources.md fact 74 (line 111): The 'durable messaging substrate' quote is still tied to AGENTREL01-BP01. It actually comes from the Capability intent section of the AGENTREL01 index page. Left alone on purpose because it is Minor. FIX: Reword to 'AWS AGENTREL01, capability intent (the theme of BP01 Implement a resilient messaging layer): ...' in both files.
+3. [Minor] lesson.md line 215; lab.md Step 12 Why (line 454); quiz.md Q12 (line 102): '14.4 x 1 hour = 14.4 hours of budget' is still loose wording. It can read as more than the whole budget. Left alone on purpose because it is Minor. FIX: Reword as: 'burning at 14.4 for 1 hour uses what 14.4 hours at burn rate 1 would use; 14.4 / 720 hours = 2% of the budget'.
+4. [Minor] lab.md Part C Step 8 (line 265): The step still says 'Append two rows', but the code block has three rows (E9, E10 and E11). Left alone on purpose because it is Minor. FIX: Change 'two rows' to 'three rows'.
+
+## History
+
+### deepening pass, 2026-11-27 (superseded)
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3
@@ -67,7 +83,6 @@ Written, all in /Users/coschool/Documents/Agentic_AI_engg/lessons/15-cloud-compl
 
 Not run. I hand-checked the lab Part F outputs and the throttle tests T1-T6, and found no defects. code-check.md lists no real failures. The `platform_check.py` reference is not hand-traced against the 12 planted-fault tests.
 
-## History
 
 - Status: PASS with minor items
 - Review rounds: 2

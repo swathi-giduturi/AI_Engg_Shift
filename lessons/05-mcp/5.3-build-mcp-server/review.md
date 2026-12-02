@@ -1,6 +1,43 @@
-# Review — 11.4 Improving accuracy and reliability from evaluation results: prompt and tool-description fixes, retries, fallbacks
+# Review — 5.3 Build an MCP server
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 6, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 4
+- Open items: 5 (Blockers: 0)
+- New problems from the fixes: 1) [Should fix] lab.md step 21, item 1 (line 819): the note in brackets still says 'Lesson Part 5 shows Image(path=...) and a tool named ticket_report. This lab uses data= and a tool named report'. The fix for item 2 changed lesson Part 5 (lines 759-775) to use Image(data=FAKE_PNG, format="png") and a tool named report, so the lab note now contradicts the lesson. FIX: change the note to say the lesson and the lab use the same data= call and the same tool name, and that path= is shown only in the lesson's code comment. 2) [Minor] lesson.md lines 134 (MCPError snippet) and 1051 (Part 10, TypeScript): each line still opens with 'Not run by the content team — you will run and verify it in the lab.' and then says 'No lab step runs this'. The two sentences contradict each other. FIX: replace the first sentence in each place with 'Not run by the content team; optional.' 3) [Minor] get_ticket_data timeout text differs: lesson Part 4 (line 738) says 'did not answer in 5 seconds. Try again shortly.' and lab step 20 (line 740) says 'did not answer within 5 seconds. Try again.' The except branches are also in the opposite order. FIX: use the same message and the same branch order in both files.
+
+### Open items
+
+1. [Minor] solution.md: A.6 step 2 tells the learner to copy the limiter from the lab rather than from lesson Part 8, because the lesson copy lacked the ToolError import. The lesson block now has that import, so the warning is out of date. Left alone on purpose. FIX: Delete the warning.
+2. [Minor] code-check.md: The deepening run says lab steps 20-26 have no Python fences. Those steps now hold about ten scripts (plus the new step 27), and none has been run. Left alone on purpose. FIX: Re-run the code check on lab steps 20-27 and correct that line.
+3. [Minor] lab.md step 19, interview.md Q7, resources.md fact 49: These cite DEBUG for 'the working directory will be where you run the command', but fact 49 does not record that quote. Left alone on purpose. FIX: Add the DEBUG quote to fact 49.
+4. [Minor] lesson.md section 6, Debugging in practice (line 1114): 'This is the usual reason a server works by hand and in the Inspector but fails in Claude Code' is stated as fact with no source. Left alone on purpose. FIX: Label it as team advice or soften it to 'a common reason'.
+5. [Minor] exercise.md Part B assertion 8 (line 311), rubric.md Q12: Both still treat the result of limit=21 as unknown, but lesson 3.5 settles it as a tool error. Left alone on purpose. FIX: State that the expected result is exit 5 / tool_is_error, and keep 'record what you get'.
+
+## History
+
+### fresh review after a misfiled record, 2026-12-02 (superseded)
+
+- Status: NEEDS FIX (blockers open)
+- Open items: 9 (Blockers: 1; Should fix: 3)
+- Why this block exists: the review file of this topic had been overwritten on 2026-11-27 with the record of topic 11.4. A fresh read-only review of the current files was done on 2026-12-02. The misfiled record is kept below under History.
+- Links checked: modelcontextprotocol.io tools spec, py.sdk.modelcontextprotocol.io handling-errors and index page: all matched
+
+### Open items
+
+1. [Blocker] lesson.md Part 8 (~line 908), interview.md Q10 (line 178), resources.md section 7 rate-limiting bullet: all three say to test the limiter by calling a tool in a loop with the Inspector CLI and watching for exit code 5. That can never trip the limiter: each CLI run starts a new server process, so the in-memory count restarts every time (lab.md step 18 and solution.md A.5 reasoning 6 already say this). FIX: change the advice in all three places to a loop of calls in one process with `Client(mcp)`, like lab step 22, or to calls one after another in one web-Inspector session.
+2. [Should fix] lesson.md Part 8b `require()` and `trim_ticket` (~954), Part 9 pytest test (~1002), Part 10 TypeScript (~1046), section 3.5 `MCPError` snippet (~134), Part 5 vs lab step 21: these blocks say "you will run and verify it in the lab", but no lab step does (the lab never runs pytest). Part 5 uses `Image(path=...)` and `ticket_report`, lab step 21 uses `data=` and a tool named `report`. FIX: add a lab step 27 that runs the Part 9 test with `uv run pytest` and calls a `require()`-guarded tool through `Client(mcp)` to show it is always denied; for TypeScript and `MCPError` say "Not run; optional" or point to exercise Part C or topic 5.6; reconcile Part 5 and lab step 21.
+3. [Should fix] debug.md, solution.md B.5b, code-check.md: debug.md says the `print()` may stop the Inspector from working and solution.md marks the unfixed runs "cannot connect until fix 1", but code-check.md found with mcp 2.3.0 that the SDK client logged a parse error but still connected and listed tools. Lesson mistake 1 and the cheat sheet already say so. FIX: fill the "code as given" column with the likely values (`get_order` exits 0 with `Error: no order…`; `delivery_estimate` exits 5 with only the bare "Error executing tool" text) and tell the learner to record whether it connected.
+4. [Should fix] lesson.md Part 4 (lines 735-739), lab.md step 20: `get_ticket_data` claims "Same lookup rules as get_ticket" but has no `except asyncio.TimeoutError` branch, so a timeout becomes a crash with only the bare error text (lesson mistake 3). FIX: add the timeout branch that raises `ToolError` in both files.
+5. [Minor] solution.md A.6 step 2: warns to copy the limiter from the lab, not from lesson Part 8, because the lesson copy lacks the `ToolError` import; the lesson block now has it (line 880). FIX: delete the warning.
+6. [Minor] code-check.md (deepening run): says lab steps 20-26 "have no Python fences"; they now hold about ten scripts and none has been run, and several expected outputs depend on them. FIX: re-run the code check on lab steps 20-26 and correct that line.
+7. [Minor] lab.md step 19, interview.md Q7, resources.md fact 49: cite DEBUG for "the working directory will be where you run the command" but fact 49 does not record that quote. FIX: add it to fact 49.
+8. [Minor] lesson.md line ~1109: "This is the usual reason a server works by hand…" is stated as fact with no source. FIX: label it as team advice or say "a common reason".
+9. [Minor] exercise.md Part B assertion 8, rubric.md Q12: still treat the result of `limit=21` as unknown, but lesson 3.5 settles it as a tool error and the code check saw `is_error` True for `limit=500`. FIX: say the expected result is exit 5 / `tool_is_error` and keep "record what you get".
+
+
+### Misfiled record (belongs to topic 11.4; written here by mistake on 2026-11-27)
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3
@@ -77,7 +114,6 @@ Limits:
 - code-check.md lists no failures, so I changed no existing code.
 - I did not edit lesson.md or resources.md.
 
-## History
 
 - Status: PASS with minor items
 - Review rounds: 2 (extension review 2026-11)

@@ -1,6 +1,21 @@
 # Review — 10.8 **New.** Output guardrails: PII, grounding and policy checks
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 5, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 1
+- Open items: 3 (Blockers: 0)
+- New problems from the fixes: none. The one Should-fix item is closed: rubric.md row BQ2 (line 118) and the Part B Code gap line (line 137) now teach 'longest match length minus 1' as the minimum and the full length as the recommended size. This matches solution.md (lines 359 and 406). The fix opened no new contradiction. The only remaining disagreement is the one already recorded: interview.md line 117 still teaches L+1. That is a Minor item and was left alone on purpose.
+
+### Open items
+
+1. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/10-guardrails-and-security/10.8-output-guardrails/interview.md: Question 7, 'A strong answer contains', 4th bullet (line 117) still says 'the window must be at least the longest possible match, plus one context character', which makes the minimum L+1. The lesson, lab step 17, quiz 15, solution Part 3 and the fixed rubric BQ2 all say L-1 is the minimum and L is the recommended size. It was left alone on purpose because it is Minor. FIX: Replace the bullet with: 'the window must be at least the longest possible match minus 1 to catch any split; use the full match length so \b sees its context character; a pattern with no maximum length needs a cap.'
+2. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/10-guardrails-and-security/10.8-output-guardrails/resources.md: Section 8 'Could not verify', line 332, still says Guardrails AI, NeMo Guardrails and LLM Guard were not opened and that 'no third-party guardrail framework was verified'. That contradicts facts 52 to 54 and section 1e, and the line has no '(Superseded: ...)' note. It was left alone on purpose because it is Minor. FIX: Append '(Partly superseded: Guardrails AI, NeMo Guardrails and LLM Guard pages were read in the 2026-11-27 deepening pass; see facts 52 to 54 and section 8b.)' to that bullet.
+3. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/10-guardrails-and-security/10.8-output-guardrails/lesson.md: In Section 10 Sources, the Claude Code hooks reference (https://code.claude.com/docs/en/hooks) is still listed twice, at line 744 and at line 763, with different notes. It was left alone on purpose because it is Minor. FIX: Remove the line-763 entry, or merge its note into the line-744 entry.
+
+## History
+
+### deepening pass, 2026-11-27 (superseded)
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3
@@ -58,7 +73,6 @@ Still unverified, and said so in the lesson: per-entity Presidio thresholds, mid
 - Fixed in lab.md: step 10 and step 2 still said lesson facts were unverified. The cost line wrongly called step 9 free.
 - Not done: Grep was disabled, so I did not open the DEPTH_AUDIT 10.8 bullets or the CODE_CHECK.md rows. The lesson already covers the added topics, so I wrote the practice from lesson.md and resources.md. code-check.md reported no real defects.
 
-## History
 
 - Status: PASS with minor items
 - Review rounds: 1

@@ -1,6 +1,27 @@
 # Review — 2.2 Tool use and the hand-written agent loop (Extended: strict tool use, tool choice, parallel tool calls, error results, writing tool descriptions the model picks correctly, the SDK tool runner)
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 5, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 1
+- Open items: 1 (Blockers: 0)
+- New problems from the fixes: none
+
+### Open items
+
+1. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/02-claude-api/2.2-tool-use-agent-loop/lab.md: Step 24b (b), lines 1434-1454: the compaction threshold is 50 input tokens. That is below the fixed overhead of every request (the hidden tool-use system prompt plus the tool definition). So after every turn that is not itself a compaction, compact_before_next_turn() fires again. The 'You should see' paragraph still describes one compaction line followed by end_turn, but a learner may see several compaction lines and more requests. This item was left alone on purpose because it is Minor. FIX: Add a sentence saying that because 50 tokens is below the per-request overhead, the check fires after every turn, so expect a compaction line after each tool turn, and that real code compares against a number near its input budget. Optionally guard the sample with a flag so it compacts only once.
+
+
+## History
+
+### lesson rewritten for teaching quality, 2026-12-02 (superseded)
+
+- Status: USABLE (items open, no blockers)
+- What changed: `lesson.md` was rewritten (mental model first, one idea at a time, source labels kept short and inline, deepening material woven in). The previous lesson is in Git history (commit 1a9ee15). The practice files were not rewritten; the lesson ends with a table that maps the old section and sample names they use to the new headings.
+- Review: The second review said REPLACE with no blockers; the final small fixes were applied but not re-reviewed. Two independent reviews checked it against the original and the sources; every lost fact they listed was restored.
+- Open items: the final fixes need one more check, and `lab.md`, `quiz.md`, `debug.md` and `solution.md` still use the old section names (the mapping table covers them).
+
+### deepening pass, 2026-11-27 (superseded)
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3
@@ -77,7 +98,6 @@ All files are in /Users/coschool/Documents/Agentic_AI_engg/lessons/02-claude-api
 
 **Could not verify.** The runner's `max_iterations` default, whether the default runner runs parallel calls concurrently, and what the API does with an unknown tool name when strict is off. The lab states these as unverified and has the learner observe the first two.
 
-## History
 
 ## Current status (deepening pass, 2026-11-27)
 

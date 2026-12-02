@@ -1,6 +1,21 @@
 # Review — 11.2 Model selection: matching each step to the cheapest model that still passes
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 5, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 3
+- Open items: 3 (Blockers: 0)
+- New problems from the fixes: none
+
+### Open items
+
+1. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/11-cost-and-performance/11.2-model-selection/lesson.md: Section 6, table 'What happens with thinking: {"type": "disabled"}', Sonnet 5.5 row reads 'Uses between_tools instead of "disabled"; 400 at xhigh / max', which implies 'disabled' works on Sonnet 5.5 below xhigh. The thinking page and lesson 3.11 say 'disabled' returns 400 on Sonnet 5.5 at every effort level. FIX: Change the cell to: 'Rejected with a 400 at every effort level. Use between_tools instead, which works at high effort or below and returns 400 at xhigh or max.'
+2. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/11-cost-and-performance/11.2-model-selection/solution.md: Part 3, stats.py Reasoning, bullet 'Identical lists give a zero-width interval' suggests 'wilson on the candidate's own pass rate' as a cross-check. Lesson Part 3 rejects a pooled-run Wilson fallback as optimistic (mistake 16). FIX: State that any Wilson check must use per-case outcomes (cases at 100% out of total cases), not pooled runs, and is a rough bound, never a pass. Or drop the Wilson suggestion and keep the rule of three and 'add hard cases'.
+3. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/11-cost-and-performance/11.2-model-selection/review.md: The review record still lists items that this round has closed (items 1-3 of the current block), so a later reader cannot tell what is open. FIX: Orchestrator updates review.md after this round: mark items 1-3 closed and carry forward the open Minor items.
+
+## History
+
+### deepening pass, 2026-11-27 (superseded)
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3
@@ -75,7 +90,6 @@ Two things I was unsure of:
 
 The lesson and resources already held the new content. I could not read DEPTH_AUDIT.md by search (Grep was disabled), but I read its 11.2 section. The existing code-check.md showed no real defects, so I made no fixes for it.
 
-## History
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3

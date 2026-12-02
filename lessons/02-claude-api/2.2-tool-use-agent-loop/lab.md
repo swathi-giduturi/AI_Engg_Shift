@@ -1435,7 +1435,7 @@ finally:
 
 ```python
 runner = client.beta.messages.tool_runner(
-    model=MODEL, max_tokens=1024, max_iterations=5, tools=[get_weather],
+    model=MODEL, max_tokens=4096, max_iterations=5, tools=[get_weather],  # 4096, not 1024: max_tokens caps the whole compaction call, including thinking
     betas=["compact-2026-09-04"],            # the runner does not add this beta
     messages=[{"role": "user", "content": "What is the weather in Paris and in Rome?"}],
 )
@@ -1451,7 +1451,7 @@ finally:
     runner.close()
 ```
 
-**You should see:** a first line with `stop_reason: tool_use`; the check then asks for compaction. Next comes a line with `stop_reason: compaction`. For that turn the top-level usage counts are 0, and the real cost is listed under `usage.iterations`. Then the loop carries on and ends with `end_turn`. If the API rejects the request, read the message: the docs say `compaction` cannot be combined with `context_management`, and that `any`, `tool` and `stop_sequences` are rejected on the compaction request. **Why:** on-demand compaction asks the model to summarise the conversation so far. The runner resends the compaction turn on its own. That turn does not count toward `max_iterations`, so a runner can make more than 5 calls here. If a field name differs from what you see, trust the printed object and the current SDK page over this sample. Use `to_dict()` or `model_dump(exclude_none=True)` if you save blocks, never a plain `model_dump()`.
+**You should see:** a first line with `stop_reason: tool_use`; the check then asks for compaction. Next comes a line with `stop_reason: compaction`. For that turn the top-level usage counts are 0, and the real cost is listed under `usage.iterations`. Then the loop carries on and ends with `end_turn`. **If the compaction turn does not show `stop_reason: compaction`:** the compaction page says the summarization call uses your request's `max_tokens`, and that "`max_tokens` caps the whole call, including any thinking the model does before it writes the summary, so allow several thousand tokens". That is why this sample uses 4096 (the page's samples do too). If the compaction turn instead comes back with `stop_reason` `max_tokens`, `tool_use`, `refusal` or `end_turn` and empty `content`, no summary was made. It is still a 200, not an error. The page's fix for `max_tokens` is to resend with a larger `max_tokens`. The docs do not say what the runner does with such a turn. Our reading of the Python SDK page (it stops on any other stop reason) is that the run may end there, but that is unverified, so do not count this as a bug in your code. If the API rejects the request, read the message: the docs say `compaction` cannot be combined with `context_management`, and that `any`, `tool` and `stop_sequences` are rejected on the compaction request. **Why:** on-demand compaction asks the model to summarise the conversation so far. The runner resends the compaction turn on its own. That turn does not count toward `max_iterations`, so a runner can make more than 5 calls here. If a field name differs from what you see, trust the printed object and the current SDK page over this sample. Use `to_dict()` or `model_dump(exclude_none=True)` if you save blocks, never a plain `model_dump()`.
 
 ---
 

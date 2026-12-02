@@ -1,6 +1,21 @@
 # Review — 13.8 Production monitoring: dashboards and alerts on error rate, latency and cost
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 5, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 2
+- Open items: 3 (Blockers: 0)
+- New problems from the fixes: No contradiction found. All of these use the same names: lesson Part 7 (lines 972-1031), the section 6 dashboard rows (lines 1094-1095), lab 9.3 step 29 (lines 560-609), resources facts 80-82 and cheatsheet lines 174-175. They are agent_tool_calls_total{tool, outcome}, agent_cost_usd_total, agent_requests_total and agent_input_tokens_total{kind}. The new lab output (search=0.250, calc=0.000; cost per request 0.0050 0.0050 0.0100) is correct arithmetic. Every quote matched https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls: the is_error description, 'even if the tool failed', 'might then call the tool again... limit how many retries', 'can then call the tool again or tell the user what happened', and 'you don't send is_error results for server tools'. Two small new issues (Minor; not added to the open list): (1) In lab.md line 609, the 'Cost per request' paragraph cites the handle-tool-calls page, and a citation list (prompt-caching, stop-reasons, agent-loop, client-gauge) that belongs to the earlier 'Why' paragraph is attached there too. Neither source covers per-request cost. (2) lesson.md lines 1012 and 1027 say the PromQL ratio queries will be run and verified in the lab. The lab only checks them offline with counter deltas (step 29) and never runs the queries in Prometheus.
+
+### Open items
+
+1. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/13-cicd-and-deployment/13.8-production-monitoring/lab.md: Step 35 ('wait 2 to 3 minutes' for AgentTargetMissing), debug.md 'When all four are fixed' row 6 ('within about 3 to 4 minutes') and solution.md Fault 4 proof give timing predictions that assume the old up{job=...} series disappears as soon as Prometheus restarts. resources.md has no source for lookback/staleness, so the times are unsourced and may be too short. FIX: Add the staleness/lookback facts from the querying-basics page (already in resources.md) as a key fact and recompute the times, or reword all three places to 'approximate, not verified; may take several minutes longer; record what you see'.
+2. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/13-cicd-and-deployment/13.8-production-monitoring/resources.md: Section 7 team advice ('Alertmanager: page only on severity="page"' and the dead-man bullet naming myapp_requests_total) contradicts the lesson, lab and solution. Those route both page and critical to the pager and use agent_/summariser_ metric names. FIX: Change the bullet to 'page on severity page or critical (the dead-man source alert is critical so it does not match both inhibit sides)' and replace myapp_requests_total with agent_requests_total.
+3. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/13-cicd-and-deployment/13.8-production-monitoring/review.md: The record is stale. The Current status block still lists the two Should fix items and both audit gaps (tool-call error rate, cost per request) as open, although this round fixed them. Older items 1 and 3 in History were already fixed. FIX: The orchestrator should update review.md: close Current status items 1 and 2 and audit gaps 1 and 2, close the resolved older items, and record this round.
+
+## History
+
+### deepening pass, 2026-11-27 (superseded)
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3
@@ -75,7 +90,6 @@ I hand-checked the lab and exercise scripts' expected outputs and the check_slo.
 
 Not fixed: resources.md key facts are still out of order (27 to 30 come before 7). I cannot edit that file.
 
-## History
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3

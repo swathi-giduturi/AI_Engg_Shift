@@ -125,7 +125,7 @@ MCP (spec `2025-11-25`; name the version, `2026-07-28` is stateless):
 - Lifecycle: `initialize` (`protocolVersion`, `capabilities`, `clientInfo`) -> server reply -> `notifications/initialized`. Only pings before the reply. No shutdown message: stdio closes stdin, then SIGTERM, then SIGKILL.
 - HTTP: send `MCP-Protocol-Version` header. Bad version -> error `-32602` "Unsupported protocol version".
 - Resources are application-driven, tools are model-controlled. Resource not found `-32002`. Tool failure = result with `isError: true`; protocol error = JSON-RPC error.
-- Annotations are untrusted unless the server is trusted. Hint names and defaults not verified: do not state them.
+- Annotations: `readOnlyHint` (default false), `destructiveHint` (default true), `idempotentHint` (default false), `openWorldHint` (default true). All are hints, untrusted unless the server is trusted.
 - Elicitation: `elicitation/create`, `mode` form (flat primitives) or url. `action` = accept / decline / cancel. Never ask for secrets in form mode; use URL mode. `-32042` = URL elicitation required.
 - Auth: 401 + `WWW-Authenticate` with `resource_metadata` -> RFC 9728 metadata -> auth server metadata. PKCE `S256` required, `resource` (RFC 8707) in both requests, Bearer header never in query, validate audience, no passthrough. 403 `insufficient_scope` -> step-up, few retries.
 - Inspector: `npx @modelcontextprotocol/inspector <server command>`; `--cli ... --method tools/list`; Node 22.23.4+/24.22.1+/26.12.1+.
@@ -154,7 +154,7 @@ Eval, security, debugging:
 - 429 causes: rate limit; `enforced_spend_limit_reached` (no retry-after); `ramp_limit_exceeded`. Ramp: raise one step per minute. Batches exempt from ramp limits.
 - Postmortem: blameless, "not punishment". Anthropic's slow detection: noisy evals, privacy limits.
 - Team advice, not sourced: timeout cascade (stacked retries), debug order (status, request_id, error_code, cache rate, prompt/tool changes, traces), STAR for behavioural answers, follow-up ladder (recall, mechanism, failure).
-- Not verified: annotation hint names, tool poisoning/rug pull, query rewriting, RAG freshness, Batches discount, indirect-injection definition.
+- Not verified: tool poisoning/rug pull, query rewriting, RAG freshness, Batches discount.
 
 Bank: every area now has 5+ questions in the lesson (section 6, depth banks 6.1A-6.7A, new banks 6.8 Claude Code/SDK, 6.9 cost, 6.10 behavioural). Swap at most two of six per round.
 

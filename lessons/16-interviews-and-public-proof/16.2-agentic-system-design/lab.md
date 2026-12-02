@@ -549,34 +549,34 @@ Part C covers lesson sections 4.9, 4.10, 4.13, 4.14 and 6.1 and the Batch limits
 
 ### Step 20 — Full prompt or RAG, in dollars (`rag_vs_prompt.py`)
 
-This reproduces the lesson's Step 6 comparison. Anthropic's advice is to skip RAG when the knowledge base is under about 200,000 tokens. The prices are Sonnet 5.5 from lesson 4.5, read on 2026-11-27. Cache-write cost is ignored.
+This applies a prompt-versus-RAG cost comparison to the code review agent from Part A. The "knowledge base" here is the team's repository docs and style guide. Anthropic's advice is to skip RAG when the knowledge base is under about 200,000 tokens. The prices are Sonnet 5.5 from lesson 4.5, read on 2026-11-27. Cache-write cost is ignored. All sizes are invented for this lab. The exercise (Part 3) asks you to do this comparison for a different system, with your own numbers, so do not copy these.
 
 ```python
 P_IN, P_OUT, READ = 2.00, 10.00, 0.05      # per MTok; cache reads at 0.05x
-KB, QUESTION, ANSWER, PER_DAY = 150_000, 1_000, 500, 5_000   # all assumed
+BASE, DIFF, REVIEW, PER_DAY = 60_000, 4_000, 1_000, 300   # all assumed: docs, diff, comments, PRs a day
 
-def per_question(prefix_tokens, prefix_rate):
-    cost = prefix_tokens * prefix_rate + QUESTION * P_IN + ANSWER * P_OUT
+def per_review(prefix_tokens, prefix_rate):
+    cost = prefix_tokens * prefix_rate + DIFF * P_IN + REVIEW * P_OUT
     return cost / 1e6
 
 designs = [
-    ("full prompt, uncached", per_question(KB, P_IN)),
-    ("full prompt, cache reads", per_question(KB, P_IN * READ)),
-    ("RAG, 20 chunks of 800", per_question(20 * 800, P_IN)),
+    ("docs in prompt, uncached", per_review(BASE, P_IN)),
+    ("docs in prompt, cache reads", per_review(BASE, P_IN * READ)),
+    ("RAG, 10 chunks of 600", per_review(10 * 600, P_IN)),
 ]
 for name, cost in designs:
-    print(f"{name}: ${cost:.4f} per question, ${cost * PER_DAY:.2f} per day")
+    print(f"{name}: ${cost:.4f} per review, ${cost * PER_DAY:.2f} per day")
 
-def choose(kb_tokens, same_access):
-    if kb_tokens >= 200_000:
+def choose(base_tokens, same_access):
+    if base_tokens >= 200_000:
         return "RAG"
     if not same_access:
         return "RAG (filter chunks by access)"
-    return "full prompt"
+    return "docs in prompt"
 
-print(choose(150_000, True))
-print(choose(150_000, False))
-print(choose(400_000, True))
+print(choose(60_000, True))
+print(choose(60_000, False))
+print(choose(250_000, True))
 ```
 
 Run: `python3 rag_vs_prompt.py`
@@ -584,15 +584,15 @@ Run: `python3 rag_vs_prompt.py`
 **What you should see**
 
 ```text
-full prompt, uncached: $0.3070 per question, $1535.00 per day
-full prompt, cache reads: $0.0220 per question, $110.00 per day
-RAG, 20 chunks of 800: $0.0390 per question, $195.00 per day
-full prompt
+docs in prompt, uncached: $0.1380 per review, $41.40 per day
+docs in prompt, cache reads: $0.0240 per review, $7.20 per day
+RAG, 10 chunks of 600: $0.0300 per review, $9.00 per day
+docs in prompt
 RAG (filter chunks by access)
 RAG
 ```
 
-**Why:** the lesson quotes $0.30 and $0.015 for the knowledge base alone. Here the question (1,000 tokens) and the answer (500 tokens) are added to every design, so the totals are a little higher. With a warm cache the full prompt is cheapest on these assumed numbers, and uncached it is the most expensive. The second `choose` line is the access question: one shared cached prompt cannot serve people who may see different documents. The lesson says ACL filtering and freshness were not verified in any page, so treat that line as your own reasoning and a question to ask in Clarify. A cold cache, the 5-minute lifetime and the write cost can all move the real answer.
+**Why:** the diff (4,000 tokens) and the review comments (1,000 tokens) are added to every design. Each review has a fixed part (the diff and the output, $0.018) and a part that depends on the design (the docs). On these assumed numbers a warm cache is cheapest and uncached is the most expensive. RAG sits close to the cached prompt, so the gap is small and the decision turns on other things: does the base fit, does everyone see the same documents, how fresh must it be. The second `choose` line is the access question: one shared cached prompt cannot serve people who may see different repositories. The lesson says ACL filtering and freshness were not verified in any page, so treat that line as your own reasoning and a question to ask in Clarify. A cold cache, the 5-minute lifetime and the write cost can all move the real answer.
 
 ### Step 21 — Check a Batch before you submit it (`batch_check.py`)
 
@@ -915,7 +915,7 @@ Run: `python3 eligibility.py`
 
 Go back to the code review design. Add, in 10 minutes:
 
-1. Does the agent need RAG over the repository, or does the diff plus a few files fit in the prompt? Write the Step 20 style comparison with your own numbers.
+1. Does the agent need RAG over the repository, or does the diff plus a few files fit in the prompt? Re-run Step 20 with your own numbers (for example a much larger style guide, or a monorepo) and see whether the choice flips.
 2. If any job is offline (nightly re-review of old pull requests), say whether it goes through Batch, and what that does to eligibility for private source code.
 3. If the agent has MCP tools, write the gate rules from Step 22 for them: audience, scopes per tool, no passthrough.
 4. Which of the Step 23 flags you would require, and where the keys live.

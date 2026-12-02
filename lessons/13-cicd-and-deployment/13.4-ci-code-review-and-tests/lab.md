@@ -736,10 +736,10 @@ PR 2: too many findings (2 > 1)
 
 ```bash
 mkdir -p guard && cd guard
-python3 -c "open('small.diff','w').write('+x\n'*100); open('big.diff','w').write('+x\n'*100000)"
-for f in small.diff big.diff; do
+python3 -c "open('small.diff','w').write('+x\n'*100); open('mid.diff','w').write('+x\n'*40000); open('big.diff','w').write('+x\n'*100000)"
+for f in small.diff mid.diff big.diff; do
   BYTES=$(wc -c < "$f" | tr -d ' ')
-  if [ "$BYTES" -gt 200000 ]; then
+  if [ "$BYTES" -gt 60000 ]; then
     echo "$f: $BYTES bytes -> skip the model, warn: too large, please split"
   else
     echo "$f: $BYTES bytes -> call the model"
@@ -752,10 +752,11 @@ cd ..
 
 ```text
 small.diff: 300 bytes -> call the model
+mid.diff: 120000 bytes -> skip the model, warn: too large, please split
 big.diff: 300000 bytes -> skip the model, warn: too large, please split
 ```
 
-**Why:** each line `+x` plus a newline is 3 bytes, so 100 lines are 300 bytes and 100,000 lines are 300,000 bytes. The 200000 limit is a placeholder from Sample 4: choose yours from your own runs. The reason for the guard is issue #25662: one user reported a silent, green, empty review on a diff of about 41K tokens. That report is not official guidance and was not re-tested.
+**Why:** each line `+x` plus a newline is 3 bytes, so 100 lines are 300 bytes, 40,000 lines are 120,000 bytes and 100,000 lines are 300,000 bytes. The `mid.diff` file matches the size in issue #25662: one user reported a diff of "~120KB unified diff (~41K tokens)" that produced no review, and estimated the plugin worked below about 25K tokens (about 75KB). That report is not official guidance and was not re-tested. The limit here is 60000, a placeholder below the reported failing size and below the reporter's estimate; choose yours from your own runs. If the Sample 4 in your lesson shows a limit of 200000, note that it would let the 120KB case through to the model, so it would miss the one documented failure; use a lower number like the one here.
 
 ---
 

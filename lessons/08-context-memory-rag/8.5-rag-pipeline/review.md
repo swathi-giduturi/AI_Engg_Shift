@@ -1,6 +1,24 @@
 # Review — 8.5 The RAG pipeline: chunking, retrieval, answering with citations
 
-## Current status (deepening pass, 2026-11-27)
+## Current status (fix round 5, 2026-12-02)
+
+- Status: USABLE (items open, no blockers)
+- Items closed in this round: 2
+- Open items: 6 (Blockers: 0)
+- New problems from the fixes: none. I checked item 1 against the live Search results page. resources.md fact 10b (line 20) now quotes the four citation-field definitions, the 'whole blocks, not substrings' sentence, and the 'Combining both methods' sentence 'search_result_index counts all search_result blocks in request order, regardless of source'. All of them match the page word for word (page lines 1286-1291 and 1340). I checked item 2 the same way. C7 (line 115) now quotes the 'Cache control' sentence 'Add cache_control on the search result block to cache it for reuse across requests.' and the 'Next steps' sentence 'Cache search results with cache_control to reduce cost and latency on repeated requests.' Both match the page (lines 2115 and 2208), and the team's conclusion in C7 is kept. Minor items 3-7 were left unchanged as instructed.
+
+### Open items
+
+1. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/08-context-memory-rag/8.5-rag-pipeline/lesson.md: Section 10, last 'Not verified' bullet (line 1079: 'No code, old or added, has been run'), and the cheatsheet.md section 8b 'Unverified' line ('No code has been run'), contradict code-check.md. code-check.md records that the offline blocks were run on 2026-11-27 and matched: lab Steps 13-20, debug faults 1-3, and solution Part 1. FIX: Reword both lines to: 'No live code (API calls or Chroma) has been run. The offline blocks (lab Steps 13 to 20, debug faults 1 to 3) were run on 2026-11-27 and matched; see code-check.md.'
+2. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/08-context-memory-rag/8.5-rag-pipeline/lab.md: Step 2 'Why' (line 134) still says the step 'confirms the detail the lesson flagged as unverified: res["ids"][0]'. The lesson no longer flags this: Section 5 Part 2 and resources.md fact 27 source the nested shape. FIX: Change the sentence to 'This confirms the nested result shape the lesson describes (one inner list per question).'
+3. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/08-context-memory-rag/8.5-rag-pipeline/lesson.md: Section 6 'Production detail' second bullet (line 791) and cheatsheet.md section 8b 'Caching' line (line 169) list only the 0.05x cache-read exception for Opus 5.5 and Sonnet 5.5. They leave out the 0.025x exception for Fable and Mythos 5.1 and 5.2, which resources.md C2 records. FIX: Add '(other per-model exceptions, such as 0.025x on Fable and Mythos 5.1 and 5.2, are in resources.md C2)'.
+4. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/08-context-memory-rag/8.5-rag-pipeline/lesson.md: These terms are used with no explanation and go beyond the 8.4 and 2.1 prerequisites: MinHash, pdfminer, detectron2_onnx, libmagic and Tesseract (3.9), Contriever (3.10), the 'hnsw' configuration key (3.12), and QuALITY (7). FIX: Add a one-line gloss at the first use of each term.
+5. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/08-context-memory-rag/8.5-rag-pipeline/code-check.md: Under 'Deepening run', 'Notes on the results', the note wrongly says the fault 4 proof 'needs the full debug run with Chroma'. debug_rag.py runs offline. The fault 4 'stored ids' output in solution.md has only been traced by hand. FIX: Run debug_rag.py offline with all four fixes applied, compare the result with solution.md's 'stored ids' block and carry-over citations, then correct the note.
+6. [Minor] /Users/coschool/Documents/Agentic_AI_engg/lessons/08-context-memory-rag/8.5-rag-pipeline/review.md: The status record is housekeeping and is out of date. Current-status items 1 and 2 are now closed, but the block still lists them as open. FIX: The parent agent updates review.md: round count, closed items, open items and links checked.
+
+## History
+
+### deepening pass, 2026-11-27 (superseded)
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3
@@ -77,7 +95,6 @@ No existing facts were found to be outdated.
 - What Chroma `add` does with a duplicate id was not verified.
 - The untrusted-content policy sentence in lab Step 18B is my own wording, not Anthropic's.
 
-## History
 
 - Status: USABLE (items open, no blockers)
 - Review rounds: 3

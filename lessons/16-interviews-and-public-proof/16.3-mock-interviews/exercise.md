@@ -467,7 +467,7 @@ for name, fn in [("rrf_fuse", t_rrf), ("paired_ci", t_paired),
 print("ALL PASS" if not failures else f"{len(failures)} FAILED")
 ```
 
-**Part 2 final task (no code).** Write five new questions of your own for one of the three new areas, each with a three-level follow-up ladder (recall, mechanism, failure and trade-off) and a "facts to check against" line that names the lesson section the answer comes from. Do not use a fact the lesson lists as unverified (for example MCP tool-annotation hint names, or "tool poisoning" as a named MCP attack). Then draw a repeat round for each role with `swap_questions`, run it with your runner, and add the rows to `ROUND_RESULTS.md` with a note "extended bank".
+**Part 2 final task (no code).** Write five new questions of your own for one of the three new areas, each with a three-level follow-up ladder (recall, mechanism, failure and trade-off) and a "facts to check against" line that names the lesson section the answer comes from. Do not use a fact the lesson lists as unverified (for example the Message Batches price discount, or "tool poisoning" as a named MCP attack). Then draw a repeat round for each role with `swap_questions`, run it with your runner, and add the rows to `ROUND_RESULTS.md` with a note "extended bank".
 
 ## Stretch (optional)
 

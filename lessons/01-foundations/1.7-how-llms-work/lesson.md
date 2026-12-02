@@ -264,7 +264,7 @@ Our reading, not a quote: the model learns from such examples that the end token
 | Opus 5.5 | $4 | $20 |
 | Fable 5.2 | $8 | $40 |
 
-Output costs 5 times input on each of these. Cache reads cost 0.05 times base input on Sonnet 5.5 and Opus 5.5, and 0.1 times on most other models. ([pricing](https://platform.claude.com/docs/en/about-claude/pricing))
+Output costs 5 times input on each of these. Cache reads cost 0.05x base input on Sonnet 5.5 and Opus 5.5, 0.025x on Fable 5.2 (and Mythos 5.2, Fable 5.1, Mythos 5.1), and 0.1x on all other models. ([pricing](https://platform.claude.com/docs/en/about-claude/pricing))
 
 **Why does output cost more?** The pricing page does not say. Our inference, clearly not from a source: output tokens come one at a time in decode, and input tokens are processed together in prefill, and the two phases use the hardware differently. Treat the link as a plausible reading, not a fact.
 

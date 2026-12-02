@@ -4,7 +4,7 @@ Not run by the content team — if a step fails, check the current official docs
 
 **What you build:** the lesson's ticket server. You start with the mock API alone, add one tool, look at it in the MCP Inspector, add the second tool, then connect the server to Claude Code. On the way you break it on purpose several times, so that you recognise each failure when you meet it later.
 
-**Time:** about 90 to 120 minutes for steps 0 to 14, plus about 40 minutes for steps 15 to 19 (added 2026-11: debugging with the MCP Inspector), plus about 90 minutes for steps 20 to 26 (added 2026-11-27, deepening: structured output, non-text results, write tools, lifespan and `Context`, rate limits, tool listing, schema portability).
+**Time:** about 90 to 120 minutes for steps 0 to 14, plus about 40 minutes for steps 15 to 19 (added 2026-11: debugging with the MCP Inspector), plus about 90 minutes for steps 20 to 26 (added 2026-11-27, deepening: structured output, non-text results, write tools, lifespan and `Context`, rate limits, tool listing, schema portability), plus about 20 minutes for step 27 (added 2026-12-02: the lesson's pytest test and `require()`, free, no model).
 
 **Quality label:** learning prototype, not production.
 
@@ -736,6 +736,8 @@ How to read the "You should see" blocks in these steps. Lines marked "(sure)" fo
            ticket = await asyncio.wait_for(api.get(ticket_id), timeout=5)
        except TicketNotFound:
            raise ToolError(f"No ticket with ID {ticket_id!r}. Call search_tickets for valid IDs.")
+       except asyncio.TimeoutError:
+           raise ToolError("The ticket system did not answer within 5 seconds. Try again.")
        return TicketData(**ticket)
    ```
 
@@ -814,7 +816,7 @@ is_error: True | text: Error executing tool get_ticket_data
 
 **Do this**
 
-1. Create `media_server.py`. It is a separate toy server, so `server.py` stays clean. The bytes are fake on purpose. You only look at the labels.
+1. Create `media_server.py`. It is a separate toy server, so `server.py` stays clean. The bytes are fake on purpose. You only look at the labels. (Lesson Part 5 shows `Image(path=...)` and a tool named `ticket_report`. This lab uses `data=` and a tool named `report`, so that no picture file is needed. The helpers and the labels are the same; with `path=` the file suffix sets the MIME type.)
 
    ```python
    from mcp.server import MCPServer
@@ -1259,6 +1261,137 @@ longest Claude Code name: 29 characters
 
 ---
 
+## Step 27 — Run the lesson's pytest test, and see `require()` deny (lesson Parts 8, 8b and 9; added after review 2026-12-02)
+
+No Inspector, no Node.js, no model, no cost. Run from the `tickets` folder with the virtual environment active. `server.py` must have no `print()` line and `ticket_api.py` must have `asyncio.sleep(0.1)`.
+
+**Do this**
+
+1. Install pytest as a development dependency.
+
+   ```bash
+   uv add --dev pytest
+   ```
+
+2. Create `test_server.py`. This is the lesson's Part 9 test.
+
+   ```python
+   import pytest
+   from mcp import Client
+
+   from server import mcp
+
+
+   @pytest.fixture
+   def anyio_backend():
+       return "asyncio"
+
+
+   @pytest.mark.anyio
+   async def test_missing_ticket_is_a_tool_error():
+       async with Client(mcp, raise_exceptions=True) as client:
+           result = await client.call_tool("get_ticket", {"ticket_id": "T-9999"})
+       assert result.is_error
+       assert "No ticket with ID" in result.content[0].text
+   ```
+
+3. Run it: `uv run pytest -q`.
+
+4. Create `guarded_server.py`. It is a third small server, so `server.py` stays as it is. It holds the lesson's `require()` and `trim_ticket` helpers, one tool that calls `require()` first, and one tool that calls a rate limiter first (the class from step 24).
+
+   ```python
+   import logging
+
+   from mcp.server import MCPServer
+   from mcp.server.auth.middleware.auth_context import get_access_token
+   from mcp.server.mcpserver.exceptions import ToolError
+
+   from limiter import RateLimiter
+
+   logger = logging.getLogger(__name__)
+   mcp = MCPServer("guarded")
+   limiter = RateLimiter(max_calls=2, window=60)
+
+
+   def require(scope: str) -> None:
+       """Raise ToolError unless the verified caller holds this scope."""
+       token = get_access_token()  # None on stdio and in Client(mcp)
+       if token is None or scope not in token.scopes:
+           who = token.subject if token else None
+           logger.warning("denied %s for %s", scope, who)  # audit trail, stderr
+           raise ToolError(f"Not allowed: this action needs the {scope!r} scope.")
+
+
+   def trim_ticket(ticket: dict) -> dict:
+       """Return only the fields the model needs. Drops 'log' and anything unknown."""
+       return {k: ticket[k] for k in ("id", "title", "status") if k in ticket}
+
+
+   @mcp.tool()
+   async def close_ticket(ticket_id: str) -> str:
+       """Close a ticket. Needs the tickets:write scope."""
+       require("tickets:write")  # first line
+       return f"Closed {ticket_id}."
+
+
+   @mcp.tool()
+   async def ping() -> str:
+       """Answer 'pong'. Allows 2 calls per 60 seconds."""
+       limiter.check()  # first line
+       return "pong"
+
+
+   if __name__ == "__main__":
+       mcp.run(transport="stdio")
+   ```
+
+5. Create `explore_guard.py`.
+
+   ```python
+   import asyncio
+
+   from mcp import Client
+
+   from guarded_server import mcp, trim_ticket
+
+
+   async def main():
+       print(trim_ticket({"id": "T-1", "title": "Demo", "status": "open", "log": "internal notes"}))
+       async with Client(mcp) as client:
+           r = await client.call_tool("close_ticket", {"ticket_id": "T-1001"})
+           print("close_ticket -> is_error:", r.is_error, "|", r.content[0].text)
+           for i in range(1, 4):
+               r = await client.call_tool("ping", {})
+               print("ping", i, "-> is_error:", r.is_error, "|", r.content[0].text)
+
+
+   asyncio.run(main())
+   ```
+
+6. Run it: `uv run explore_guard.py`.
+
+**You should see**
+
+For step 3, a last line such as `1 passed`, probably with a warning or two about the asyncio setup. The time varies.
+
+For step 6:
+
+```text
+{'id': 'T-1', 'title': 'Demo', 'status': 'open'}
+close_ticket -> is_error: True | Error executing tool close_ticket: Not allowed: this action needs the 'tickets:write' scope.
+ping 1 -> is_error: False | pong
+ping 2 -> is_error: False | pong
+ping 3 -> is_error: True | Error executing tool ping: Rate limit reached. Wait about 60 seconds, then retry.
+```
+
+(sure) the `log` field is gone from the trimmed ticket; `close_ticket` is always denied, because `get_access_token()` returns `None` in the in-memory `Client(mcp)` and over stdio; the third `ping` is refused. (record it) the exact wait number in the last line, which depends on timing, and any warning text from pytest. If an attribute name differs on your `mcp` version, `print(r)` and write the real shape in `notes.txt`.
+
+**Why:** step 3 is the first time this lab runs a test file: a tool error is a normal result with `is_error=True`, so the test asserts on the result and not on a Python exception, even with `raise_exceptions=True`. In step 6 the stdio server has no caller identity, so `require()` denies every call. That is the safe default, and a successful call needs an HTTP server with a verifier (topic 5.6). The `ping` loop runs in **one process**, so the limiter's in-memory count survives from call to call and the third call trips it. Do not try to trip it by looping the Inspector CLI of step 18: each CLI run is one request and starts a new server process, so the count would restart every time and exit code `5` would never come from the limiter (this consequence is the content team's own reasoning from the CLI's "one request per run" rule). To test a limiter through the Inspector, make the calls one after another in one web-Inspector session.
+
+Not covered by any step, so optional: the lesson's TypeScript server (Part 10) and the `MCPError` snippet in lesson section 3.5 were not run. Exercise Part C and topic 5.6 are the next places to meet them.
+
+---
+
 ## Finish
 
 1. Keep the `tickets` folder. Topic 6.2 and Project 1 reuse it.
@@ -1292,4 +1425,5 @@ longest Claude Code name: 29 characters
 - [ ] (added 2026-11-27) A rate limiter refusing the fourth call, and the difference from a semaphore explained in your own words.
 - [ ] (added 2026-11-27) The tool names checked against the spec's name rule, with a stable order.
 - [ ] (added 2026-11-27) A `oneOf` schema written by hand, and the `--strict` exit code recorded.
+- [ ] (added 2026-12-02) The lesson's pytest test run with `uv run pytest -q`, `require()` always denying in `Client(mcp)`, and a limiter tripped by a loop of calls in one process.
 - [ ] `notes.txt` holding the real schema, the real error texts, the real tool name and your working `claude mcp add` command.

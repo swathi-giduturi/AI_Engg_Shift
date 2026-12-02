@@ -303,7 +303,7 @@ import subprocess
 
 def build_command(claude_cmd, prompt):
     return list(claude_cmd) + [
-        "-p", prompt, "--bare", "--strict-mcp-config",
+        "-p", prompt, "--bare", "--strict-mcp-config", "--mcp-config", "./mcp.json",
         "--output-format", "stream-json", "--verbose",
         "--permission-mode", "dontAsk",
         "--max-turns", "10", "--max-budget-usd", "0.50",
@@ -332,7 +332,7 @@ def read_run(claude_cmd=("claude",), prompt="job-1", timeout_s=120):
 
 **Symptom 6.** "On some nights the dashboard shows an empty cost and an empty turn count for the job, yet the job is green and exits 0. It only happens on nights when a background task finished just as the run ended. Nobody was alerted."
 
-**Symptom 7.** "A report that relies on a tool from one of our MCP servers has been missing its data for a week. The job is green every night. Exit code 0, a cost, a turn count. Nothing in the log looks wrong."
+**Symptom 7.** "The job loads its MCP servers from `./mcp.json` (see `--mcp-config` in `build_command`). A report that relies on a tool from one of those servers has been missing its data for a week. The job is green every night. Exit code 0, a cost, a turn count. Nothing in the log looks wrong."
 
 ### Reproduce offline (free)
 
@@ -376,7 +376,7 @@ To see what the fake printed in scenario 6, run `FAKE_STREAM_SCENARIO=trailing p
 ### Your task
 
 1. For each symptom, write one sentence that names the cause and the line or lines responsible, before you change any code.
-2. Fix both faults with the smallest change. Keep the return shape `(exit_code, reason, report)`, and keep `build_command` as it is.
+2. Fix both faults with the smallest change. Keep the return shape `(exit_code, reason, report)`, and keep `build_command` as it is (the `--mcp-config` entry is correct for this job). The fake ignores `./mcp.json`, so no file is needed offline.
 3. Prove each fix by running both scenarios again. When both are fixed: scenario 6 prints `exit code: 0` and `report: {'cost': 0.02, 'turns': 3}`. Scenario 7 prints an exit code that is not 0 and `report: None`.
 4. Write down which numbered common mistake from `lesson.md` section 8 each fault matches.
 5. Run scenarios `garbage` and `no_result` as well (set `FAKE_STREAM_SCENARIO` by hand and call `read_run` from a Python prompt, or edit `SCENARIOS`). Your fixed reader must not crash on either.

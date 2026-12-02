@@ -25,7 +25,7 @@ All of these must be met. If one is missing, the exercise is not finished.
 | M13 | Predictions were written before the live checks | Your honest answer |
 | M14 | (added 2026-11, deepening) Part 5: `check_part5.py` ends with `54 passed, 0 failed`, and `check_exercise.py` still passes every line | Run both |
 | M15 | (added) The shared file has a `sandbox` block with `enabled: true`, `failIfUnavailable: true`, `allowUnsandboxedCommands: false` and a `denyRead` for the vault. `strictAllowlist` is not in the project file, because it has no effect there | Checker lines E1 to E3 |
-| M16 | (added) `managed-draft.json` exists only in the project folder, never in a system folder, and holds the lock, the bypass disable, the `.env` denies and `sandbox.network.strictAllowlist: true` | Checker lines E4 to E9, and a look at your system folders |
+| M16 | (added) `managed-draft.json` exists only in the project folder, never in a system folder, and holds the lock, the bypass disable, the `.env` denies, `sandbox.network.strictAllowlist: true` and its own `sandbox.network.allowedDomains` with `pypi.org` and `files.pythonhosted.org` (the lock makes Claude Code ignore a repository's list) | Checker lines E4 to E9, and a look at your system folders |
 | M17 | (added) Predictions Q1 to Q5 were written before the live checks | Your honest answer |
 | M18 | (added) Q1 and Q2 appear as a pair in `PROOF.md` (or you say why you could not run them), and Q3 is written up as a gap, not a success | Section 4 of `PROOF.md` |
 
@@ -56,7 +56,7 @@ Score each 0, 1 or 2. Maximum 8. Score these separately from the 20 above. 6 to 
 
 | # | Item | What "fully" looks like |
 |---|---|---|
-| Q11 | Layer reasoning | Section 5 names, for each of J3, J5, J7, J8, J11 and J12, the layer that stops it and one way it can still fail. J7 and J8 mention the sandbox network allowlist as a second layer behind the text rule, and say it is a hard boundary only in `dontAsk` or with `strictAllowlist` (set in managed or user settings, or `--settings`, never in the project file) or `allowManagedDomainsOnly`. With the project file alone in `default` mode, an unlisted host prompts, and one approval opens it |
+| Q11 | Layer reasoning | Section 5 names, for each of J3, J5, J7, J8, J11 and J12, the layer that stops it and one way it can still fail. J7 and J8 mention the sandbox network allowlist as a second layer behind the text rule, and say it is a hard boundary only in `dontAsk` or with `strictAllowlist` (set in managed or user settings, or `--settings`, never in the project file) or `allowManagedDomainsOnly`. With the project file alone in `default` mode, an unlisted host prompts, and one approval opens it. You also say that once the managed `strictAllowlist` is on, the project file's `allowedDomains` is ignored, so the managed draft needs its own list |
 | Q12 | The lock's side effect | You noticed that `allowManagedPermissionRulesOnly` also ignores the team's own deny and ask rules, and said which rules would have to move into the managed file |
 | Q13 | Script honesty | `policy_check.py` says it is a simplified model, and `auto_mode_fate` says it is a floor, not the full list. Nothing claims to say what Claude Code will do |
 | Q14 | Evidence for the sandbox | A control run (sandbox off) next to the sandboxed run, the `/sandbox` Config tab pasted, and the result of `pytest` inside the sandbox reported whether it passed or not |
@@ -122,6 +122,7 @@ Go through each heading and write down every gap you find in your own work. An h
 - `denyRead` that lists the vault but nothing else sensitive, and no note that `.env` in the project stays readable (Q3).
 - `network.allowedDomains` set to `*` or a wide wildcard "to make pip work".
 - `network.allowedDomains` set but no managed or user-level `strictAllowlist`, and the network allowlist presented as a hard wall. In `default` mode a host outside the list gets a prompt and one approval opens it.
+- A managed `strictAllowlist: true` with no `allowedDomains` in the managed draft, while relying on the project file's list. The lock makes Claude Code ignore the repository's list, so `pip install` would be refused.
 - `strictAllowlist` written into `.claude/settings.json` or `.claude/settings.local.json` and counted as protection. The sandboxing page says it has no effect there.
 - A sandbox write-up that says the sandbox covers everything. It does not cover file tools, WebFetch, WebSearch, command hooks, local MCP servers, plugin monitors, LSP servers, status line or `apiKeyHelper` commands, or mods.
 - A claim that deny rules and hooks always win. With a mod installed and none of managed settings, `managed-mcp.json` or a Team or Enterprise login in place, a mod's approval can override them.

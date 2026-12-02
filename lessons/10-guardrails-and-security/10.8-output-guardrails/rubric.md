@@ -115,7 +115,7 @@ Score each 0, 1 or 2. Maximum 12.
 | # | Item | What "fully" looks like |
 |---|---|---|
 | BQ1 | One place that fails closed | A single `try/except` in `guard_plus`; the helpers raise instead of returning "pass" on error |
-| BQ2 | Window reasoning | A comment says the window is the longest match length plus one, and that an open-ended pattern needs a cap |
+| BQ2 | Window reasoning | A comment says the minimum window is the longest match length minus 1, that the full length is recommended so \b sees its context character, and that an open-ended pattern needs a cap |
 | BQ3 | Strict verdict parsing | `isinstance` checks, not truthiness; each odd shape has its own named outcome |
 | BQ4 | Honest limits | You wrote down the bare-URL miss, the paraphrase miss and the keyword false block, with a test or an eval case for each |
 | BQ5 | Reuse | `og.guard`, `og.Verdict` and `og.FALLBACK` are reused, not copied |
@@ -134,7 +134,7 @@ Reading your score: 10 to 12 with all must-haves is strong. 6 to 9: fix the zero
 
 **Code**
 
-- A window shorter than the pattern, or a pattern with no maximum length and a fixed window.
+- A window shorter than the longest match length minus 1, or a pattern with no maximum length and a fixed window.
 - `violation` read by truthiness, so a string `"false"` blocks or passes by accident.
 - Case-sensitive keyword or n-gram comparison, or substring matching instead of whole words.
 - `stop_reason` read after the text, or not at all.

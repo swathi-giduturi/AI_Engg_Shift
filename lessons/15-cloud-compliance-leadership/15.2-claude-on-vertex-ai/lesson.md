@@ -207,7 +207,7 @@ gcloud projects add-iam-policy-binding PROJECT_ID \
   --role="roles/aiplatform.user"
 ```
 
-Not run by the content team — you will run and verify it in the lab.
+Not run by the content team; not exercised in the lab — test in your own project before relying on it.
 
 Failure modes the page lists:
 
@@ -346,7 +346,7 @@ auditConfigs:
   service: aiplatform.googleapis.com
 ```
 
-Not run by the content team — you will run and verify it in the lab.
+Not run by the content team; not exercised in the lab — test in your own project before relying on it.
 
 What each part means, from the page:
 
@@ -622,7 +622,7 @@ msg = client.messages.create(
 print(msg.stop_reason)
 ```
 
-Not run by the content team — you will run and verify it in the lab.
+Not run by the content team; not exercised in the lab — test in your own project before relying on it.
 
 Adapted from reference code A (the docs' first request) and the SDK source. What we changed: removed the two constructor values so the client reads the environment. If `CLOUD_ML_REGION` is unset, the SDK raises `ValueError`. Sources: [google-managed](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed), [sdk-vertex-source](https://raw.githubusercontent.com/anthropics/anthropic-sdk-python/main/src/anthropic/lib/vertex/_client.py)
 
@@ -642,7 +642,7 @@ resource "google_project_service" "aiplatform" {
 }
 ```
 
-Not run by the content team — you will run and verify it in the lab.
+Not run by the content team; not exercised in the lab — test in your own project before relying on it.
 
 The `gcloud services enable` form is the shape Anthropic shows for its own services; the `add-iam-policy-binding` shape is Google's, with `roles/aiplatform.user`. The Terraform arguments `service` and `disable_on_destroy` are from the provider docs. The IAM grant in Terraform (`google_project_iam_member`) is not shown because its argument names were not in the brief; read the provider page. Enabling the Claude model in Model Garden is a manual step. Sources: [anthropic-managed](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [use-partner-models](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/partner-models/use-partner-models), [tf-service](https://raw.githubusercontent.com/hashicorp/terraform-provider-google/main/website/docs/r/google_project_service.html.markdown)
 
@@ -694,7 +694,7 @@ curl -X POST \
   "https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/anthropic/models/count-tokens:rawPredict"
 ```
 
-Not run by the content team — you will run and verify it in the lab.
+Not run by the content team; not exercised in the lab — test in your own project before relying on it.
 
 `request.json` is the body shown on the page: a `model` field and a `messages` array.
 
@@ -719,7 +719,7 @@ One line of a batch input file (reference code F). A JSONL file holds one such o
 {"custom_id": "request-1", "request": {"messages": [{"role": "user", "content": "Hello!"}], "anthropic_version": "vertex-2023-10-16", "max_tokens": 50}}
 ```
 
-Not run by the content team — you will run and verify it in the lab.
+Not run by the content team; not exercised in the lab — test in your own project before relying on it.
 
 Source: [google-batch](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/partner-models/claude/batch). The same-line layout is the usual JSONL convention, not stated on the page. Note that `anthropic_version` is in the body, as on the live route, and `model` is not in it. The model goes in the job's `"model": "publishers/anthropic/models/MODEL"` field.
 
@@ -743,7 +743,7 @@ with `request.json`:
   "enableOtelLogging": true}}}
 ```
 
-Not run by the content team — you will run and verify it in the lab.
+Not run by the content team; not exercised in the lab — test in your own project before relying on it.
 
 Adapted from the page's own sample. We replaced `SAMPLING_RATE` with 0.1 (any value from 0 to 1 is allowed) and wrote the destination in the page's `bq://PROJECT_ID.DATASET_NAME.TABLE_NAME` form. `ENDPOINT_PREFIX` is the region plus a hyphen, blank for global. On the global endpoint the dataset must already exist. The table stores full prompts and responses, so decide who may read it first. Check the setting with a GET to `...:fetchPublisherModelConfig`; `404 NOT_FOUND` means never configured. It is not available with VPC Service Controls. Source: [rr-logging](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/multimodal/request-response-logging)
 
@@ -755,7 +755,7 @@ Reference code G. Send this body with a POST to the project-wide URL `https://ai
 {"publisherModelConfig": {"inferenceEventLoggingConfig": {"state": "ENABLED"}}, "updateMask": "inferenceEventLoggingConfig"}
 ```
 
-Not run by the content team — you will run and verify it in the lab.
+Not run by the content team; not exercised in the lab — test in your own project before relying on it.
 
 The per-model URL takes the same body, and there `updateMask` is required. Without it the whole model config is replaced, including any request-response logging config (Part 6). The project-wide call does not require `updateMask`. Use `"state": "DISABLED"` to turn it off. The body was assembled from fragments quoted by a processed fetch of the page, so compare it with the live page. Add the `Authorization` and `Content-Type` headers as in Part 6. Source: [inference-metadata](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/inference-metadata-logging)
 
@@ -770,7 +770,7 @@ Two raw body fragments for the Vertex route, with `anthropic_version` and `max_t
  "messages": [{"role": "user", "content": "LONG_SHARED_PREFIX ... question"}]}
 ```
 
-Not run by the content team — you will run and verify it in the lab.
+Not run by the content team; not exercised in the lab — test in your own project before relying on it.
 
 Combination, not copied. The top-level `cache_control` form and `ttl` inside it come from the caching pages; whether the one-hour TTL combines with the top-level form in one body is not stated, so test it. After the call, read `cache_creation_input_tokens` and `cache_read_input_tokens`. If both are zero, check the minimum length for your model (section 3.11): there is no error for a prompt that is too short. Sources: [google-caching](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/partner-models/claude/prompt-caching), [anthropic-caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching), [thinking](https://platform.claude.com/docs/en/build-with-claude/thinking)
 

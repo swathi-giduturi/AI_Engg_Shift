@@ -4,7 +4,7 @@ Not run by the content team — if a step fails, check the current official docs
 
 **What you do:** run the raw request that the SDK hides, run one SDK call, move your 2.2 calendar agent onto the Vertex route by changing only the client and the model string, then break it on purpose three ways so you know each failure when you meet it. At the end you fill in a "what changed" table for the three routes.
 
-**Time:** about 90 minutes, plus Google Cloud setup (allow extra time the first time). Steps 12 to 18 (added 2026-11, deepening) add about 60 minutes; steps 12 to 17 are offline.
+**Time:** about 90 minutes, plus Google Cloud setup (allow extra time the first time). Steps 12 to 18 (added 2026-11, deepening) add about 60 minutes; steps 12 to 17 are offline. Step 19 (optional, paid, added 2026-12) adds about 30 minutes.
 
 **Code quality:** learning prototype, not production.
 
@@ -754,3 +754,134 @@ except Exception as exc:
 - [ ] `quota_math.py` showed the same load at 21.6 and 216 percent, I know which limit bound, and I can say why cache reads were not counted.
 - [ ] `policy_demo.py` showed the token counting call blocked by an allowlist and web search blocked by default.
 - [ ] (optional) I know whether the real SDK error has `status_code`, and whether forced `tool_choice` works.
+
+---
+
+## Step 19 (optional, paid) — Check four lesson snippets on a real project (added 2026-12, fix pass)
+
+**Why this step exists.** Several lesson snippets (count tokens, Data Access audit logs, inference metadata logging, caching) say "you will run and verify it in the lab". This step is where you do that. Do it **before** the step 11 clean-up, on the same throwaway project, with the environment from step 0 and a shell where `gcloud auth login` is done.
+
+**Cost.** Part (a) is free (resources.md fact 47). Part (d) is two small calls with a prompt of about 600 to 1,000 tokens. Parts (b) and (c) add Cloud Logging ingestion and storage charges for the entries they create, which for a handful of calls should be tiny, but the content team could not read Google's pricing page, so no figure is verified. Part (c) writes a project setting; part (b) changes the project's audit configuration. Both are undone in the last sub-step. Set the budget alert from step 0 first.
+
+**Not covered by this lab.** The GKE Workload Identity grant (lesson section 3.10) and the Terraform snippets need a GKE cluster or a Terraform setup that this lab does not build. Treat them as: Not run by the content team; not exercised in the lab — test in your own project before relying on them.
+
+### 19a — Count tokens on the global host
+
+**Do this.** Create `count_request.json` in `work/`:
+
+```json
+{
+  "model": "claude-sonnet-5-5",
+  "messages": [{"role": "user", "content": "how many tokens are in this request?"}]
+}
+```
+
+Then run:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+  -H "Content-Type: application/json; charset=utf-8" \
+  -d @count_request.json \
+  "https://aiplatform.googleapis.com/v1/projects/$GCP_PROJECT_ID/locations/global/publishers/anthropic/models/count-tokens:rawPredict"
+```
+
+**You should see:** a reply shaped like `{ "input_tokens": 14 }`. The number for your text may differ; Google's example shows 14 for its own sample text.
+
+**Why:** the host for `global` has no `global-` prefix and the path keeps `/locations/global/` (resources.md fact 47). The count-tokens page itself shows only the `LOCATION-aiplatform.googleapis.com` form, so this global form is the team's reading of the use-partner-models `#global` section, not an example on the page. If it fails, try your region's prefixed form from the count-tokens page (supported locations there: `global`, `us`, `eu`, `asia-southeast1`) and write down which form worked. The count is an estimate. The call is free. If an org policy allowlist is on, it also needs `publishers/anthropic/models/count-tokens:predict` (step 17).
+
+### 19b — Enable Data Access audit logs and find a `rawPredict` entry
+
+**Do this.**
+
+1. In the console open IAM & Admin, then Audit Logs. Pick your throwaway project. In the "Data Access audit logs configuration" table select the Agent Platform service (`aiplatform.googleapis.com`). On the Permission types tab tick **Data Read**, then Save (resources.md fact 57). Use the console, not `set-iam-policy`: the API path replaces the whole IAM policy file you upload, so a mistake there can remove access.
+2. Make one Claude call: run `python vertex_hello.py` from step 3.
+3. Open Logs Explorer for the same project and look for an entry for that call from the Agent Platform service whose method is a `rawPredict` method. Entries may take a short while to appear. Reading them needs `roles/logging.privateLogViewer` (`roles/editor` is not enough).
+
+**You should see:** an audit entry for your call, with a method name that contains `rawPredict` (Data Access logs for the `aiplatform.googleapis.com` DATA_READ category include the `rawPredict` methods, fact 51). If you see none, wait a few minutes, check you ticked Data Read for the right service and project, and check your role.
+
+**Why:** Data Access logs are off by default and nothing is written until you turn them on (fact 51). Whether prompt or response text appears inside the entry is not stated by Google's page, so look at the entry and write down what you see. The lab gives no exact filter text because the pages opened give no log-name format for these entries (fact 57); use the Logs Explorer query builder.
+
+### 19c — Fetch the logging config before and after enabling inference metadata logging
+
+**Do this.** Cost note first: this adds Cloud Logging charges. Use the per-model call below, not the console button, because the console path upgrades the `_Default` log bucket and that cannot be undone (fact 58).
+
+1. Fetch the current config:
+
+   ```bash
+   curl -X GET \
+     -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+     "https://aiplatform.googleapis.com/v1beta1/projects/$GCP_PROJECT_ID/locations/global/publishers/anthropic/models/claude-sonnet-5-5:fetchPublisherModelConfig"
+   ```
+
+2. Create `inference_on.json`. The `updateMask` is required for a per-model call:
+
+   ```json
+   {"publisherModelConfig": {"inferenceEventLoggingConfig": {"state": "ENABLED"}}, "updateMask": "inferenceEventLoggingConfig"}
+   ```
+
+3. Enable it:
+
+   ```bash
+   curl -X POST \
+     -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+     -H "Content-Type: application/json; charset=utf-8" \
+     -d @inference_on.json \
+     "https://aiplatform.googleapis.com/v1beta1/projects/$GCP_PROJECT_ID/locations/global/publishers/anthropic/models/claude-sonnet-5-5:setPublisherModelConfig"
+   ```
+
+4. Fetch again (repeat step 1). Then run `python vertex_hello.py` once and, in Logs Explorer, search for the log `projects/YOUR_PROJECT_ID/logs/aiplatform.googleapis.com%2Finference_request` with the query `logName="projects/YOUR_PROJECT_ID/logs/aiplatform.googleapis.com%2Finference_request"` (replace the project ID). Most entries appear within 12 seconds, some take up to 5 minutes.
+
+**You should see:** the first fetch shows no `inferenceEventLoggingConfig` setting enabled (it may be an empty config or a `404 NOT_FOUND` if nothing was ever configured; for request-response logging Google says a 404 means never configured, and the lab does not know the exact reply here, so write down what you get). After step 3 the second fetch shows the setting `ENABLED`. Then an `inference_request` entry for your call with token counts and latency, and no prompt or response text.
+
+**Why:** leaving out `updateMask` on a per-model call replaces the model's entire publisher config, including any request-response logging config on that model (fact 58). You need `aiplatform.endpoints.setPublisherModelConfig` and `aiplatform.endpoints.fetchPublisherModelConfig` (your project owner role should have them in a throwaway project). `countTokens` calls are not logged, so 19a will not show up here. These calls use `v1beta1`, unlike rawPredict and count-tokens, which use `v1`.
+
+### 19d — One caching request that prints the cache fields
+
+**Do this.** Create `cache_live.py` in `work/`. The padding makes the system prompt longer than the 512-token minimum for Sonnet 5.5 (fact 45). The repeated sentence is synthetic text, not real data.
+
+```python
+import os
+from anthropic import AnthropicVertex
+
+client = AnthropicVertex(project_id=os.environ["GCP_PROJECT_ID"],
+                         region=os.environ.get("GCP_REGION", "global"))
+
+PADDING = "This is synthetic filler text used only to make the prompt long enough to cache. " * 120
+
+def ask():
+    return client.messages.create(
+        model="claude-sonnet-5-5",
+        max_tokens=50,
+        system=[{"type": "text", "text": PADDING,
+                 "cache_control": {"type": "ephemeral"}}],
+        messages=[{"role": "user", "content": "Reply with the single word: ok"}],
+    )
+
+for label in ("first call", "second call"):
+    u = ask().usage
+    print(label,
+          "input_tokens:", u.input_tokens,
+          "cache_creation_input_tokens:", u.cache_creation_input_tokens,
+          "cache_read_input_tokens:", u.cache_read_input_tokens)
+```
+
+Run `python cache_live.py` (make sure `GCP_REGION` is `global`, as at the end of step 8). Run it within five minutes, because the default cache lifetime is five minutes (fact 44).
+
+**You should see:** on the first call `cache_creation_input_tokens` above 0 and `cache_read_input_tokens` 0; on the second call the reverse. The exact numbers depend on the tokenizer, so write them down. If both calls show 0 for both fields, the prompt may be under the minimum for the model, or the cache wiring differs on Vertex. No error is raised for a prompt that is too short (fact 45). Lengthen `PADDING` (change 120) and retry.
+
+**Why:** this is the only live check in the lab of the usage fields that step 15 and step 16 only simulate. The first call pays the write price (25 percent more than base input for a 5-minute write) and the second reads at 90 percent less (fact 44). This request puts `cache_control` on the system block. The content team has not run it on Vertex.
+
+### 19e — Undo what you turned on
+
+1. Disable inference metadata logging: repeat 19c step 3 with `"state": "DISABLED"` in the file. Per fact 58 the default bucket retention (30 days) still applies to entries already written.
+2. In IAM & Admin, Audit Logs, untick the Data Read type you ticked in 19b and Save.
+3. Then go to step 11 and delete the project.
+
+**Checklist for step 19**
+
+- [ ] 19a returned an `input_tokens` number from the global host form (or I noted which form worked).
+- [ ] 19b: I found a `rawPredict` audit entry and noted whether prompt text appears in it.
+- [ ] 19c: the second `fetchPublisherModelConfig` differed from the first, and I saw an `inference_request` entry with no prompt text.
+- [ ] 19d: the first call wrote to the cache and the second read from it (or I noted what I saw instead).
+- [ ] 19e: I turned logging back off before deleting the project.

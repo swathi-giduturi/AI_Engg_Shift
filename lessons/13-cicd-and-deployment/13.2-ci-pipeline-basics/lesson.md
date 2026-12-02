@@ -245,7 +245,7 @@ on:
     branches: [main]
 ```
 
-Not run by the content team — you will run and verify it in the lab.
+Not run by the content team — read-only, no lab step.
 
 Learning prototype. `types: [checks_requested]` pins the one known type. `branches: [main]` limits both events to merges into `main`.
 
@@ -518,12 +518,12 @@ This is the content team's own assembly, not an official sample. Parts come from
           TEST_RESULT: ${{ needs.test.result }}
         run: |
           test "$CHANGES_RESULT" = "success"
-          test "$TEST_RESULT" != "failure"
+          case "$TEST_RESULT" in success|skipped) ;; *) exit 1 ;; esac
 ```
 
 Not run by the content team — you will run and verify it in the lab.
 
-Learning prototype. `test` may be `skipped` (no code changed), so the gate accepts that. It fails if `changes` did not succeed or `test` failed. The results go through `env:` to follow the rule in section 3.12, even though these values are not typed by outsiders. The `solution.md` file in this folder has a fuller version. Note: at the time of this edit, the solution's gate also accepts `skipped` for `changes`, while this one requires `success`. Two rules for the same design. Follow this lesson's stricter rule (`changes` must be `success`; only `test` may be `skipped`) until `solution.md` is aligned.
+Learning prototype. `test` may be `skipped` (no code changed), so the gate accepts that. It fails if `changes` did not succeed, or if `test` is anything other than `success` or `skipped` (so `failure` and `cancelled` both fail). The results go through `env:` to follow the rule in section 3.12, even though these values are not typed by outsiders. The `solution.md` file in this folder has a fuller version.
 
 **Reproduce the trap first.** On a throwaway repository, add `paths: ['src/**']` under `pull_request`, mark the job required, change only a README, and watch the check stay Pending.
 
@@ -597,7 +597,7 @@ jobs:
     secrets: inherit
 ```
 
-Not run by the content team — you will run and verify it in the lab.
+Not run by the content team — read-only, no lab step.
 
 - `on.workflow_call` makes the file callable and declares its input. The caller passes it with `with:`.
 - The `key` follows the docs' typical shape (`${{ runner.os }}-...-${{ hashFiles('**/package-lock.json') }}`), here with `requirements.txt`. If the hash changes, the key changes and the cache misses; `restore-keys` falls back to an older entry.
@@ -625,10 +625,10 @@ runs:
       - uses: ./.github/actions/say-hello
 ```
 
-Not run by the content team — you will run and verify it in the lab.
+Not run by the content team — read-only, no lab step.
 
 - `action.yml` sits in the action's own folder; the caller's `uses:` points at that folder.
-- The checkout step before it is required by the page: "You must check out your repository before using the action." Test it by removing the checkout and reading the error. The folder name `say-hello` is our choice; only the `./` form is from the page.
+- The checkout step before it is required by the page: "You must check out your repository before using the action." If you try this on your own repository, you could remove the checkout and read the error (no lab step does this, and the error text is not known to the content team). The folder name `say-hello` is our choice; only the `./` form is from the page.
 - Failure mode to test: delete `shell: bash` and see what the run does. The page excerpt did not say `shell` is mandatory, only that its example includes it, so do not assume either way.
 - Files shipped with the action are found through `github.action_path`.
 
@@ -661,7 +661,7 @@ steps:
       interval: "weekly"
 ```
 
-Not run by the content team — you will run and verify it in the lab.
+Not run by the content team — read-only, no lab step.
 
 - `id-token: write` lets the job request the JWT. `contents: read` is for `actions/checkout`. Because you named permissions, all unnamed ones become `none` (section 6).
 - The AWS role's trust policy conditions on `token.actions.githubusercontent.com:aud` = `sts.amazonaws.com` and `...:sub` = `repo:octo-org/octo-repo:ref:refs/heads/octo-branch`. Without a `sub` condition, the page's example would not limit which repository can assume the role (content team's reading).
@@ -681,7 +681,7 @@ act -s MY_SECRET             # value from the environment, or it prompts
 act --secret-file my.secrets # .env format
 ```
 
-Not run by the content team — you will run and verify it in the lab.
+Not run by the content team — read-only, no lab step.
 
 You need Docker running. (Docker runs programs inside isolated containers; `act` uses it to build or pull the images, as quoted above. The one-clause gloss is the content team's.) Its list of unsupported features is on a separate page the content team did not read, and the install command was not verified. Expect differences from GitHub-hosted runners; the content team has not measured them. Use throwaway secret values.
 
@@ -750,7 +750,7 @@ Its `runs-on` overview also shows a longer list:
 runs-on: [self-hosted, linux, x64, gpu]
 ```
 
-Not run by the content team — you will run and verify it in the lab.
+Not run by the content team — read-only, no lab step.
 
 Learning prototype. Each line sits under a job ID. `self-hosted` is the first label, then OS and other labels. A search-result summary (not a page the content team opened) says default labels come from OS and architecture, that custom labels such as `gpu` are assigned by an admin, and that a runner must carry all listed labels. Treat that last part as unverified. Failure mode to expect: if no runner carries every label, the job has nowhere to run. What the UI shows then was not verified.
 

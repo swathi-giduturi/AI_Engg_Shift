@@ -317,7 +317,7 @@ Content team's rule: scanners are a safety net next to the regression tests, not
 
 Fact 1 said a server MUST rate limit tool invocations and implement proper access controls. ([SPEC](https://modelcontextprotocol.io/specification/2026-07-28/server/tools)) OWASP LLM10 describes rate limiting as "rate limiting and user quotas to restrict the number of requests a single source entity can make". ([LLM10](https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/)) Here is what the SDK gives you.
 
-**Middleware.** The v2 SDK's middleware is "one async function that wraps every message your server receives", with the signature `async (ctx, call_next) -> result`, where `ctx` is a `ServerRequestContext`. Return `await call_next(ctx)` to pass the message on. Raise `MCPError` to refuse that one message; the connection stays up. Pass `middleware=[...]` to `MCPServer(...)` (the list is then exposed as `mcp.middleware`), or append to `server.middleware` on the low-level `Server`. The list runs outermost first. **The page marks middleware provisional**: the signature and meaning may change in a 2.x minor release. ([MW](https://py.sdk.modelcontextprotocol.io/v2/advanced/middleware/))
+**Middleware.** The v2 SDK's middleware is "one async function that wraps every message your server receives", with the signature `async (ctx, call_next) -> result`, where `ctx` is a `ServerRequestContext`. Return `await call_next(ctx)` to pass the message on. Raise `MCPError` to refuse that one message; the connection stays up. Pass `middleware=[...]` to `MCPServer(...)` (the list is then exposed as `mcp.middleware`), or append to `server.middleware` on the low-level `Server`. The list runs outermost first. (The `mcp.middleware` attribute and the outermost-first order were read on the page in an earlier check but were not seen again in the 2026-12-02 re-check, so confirm both on the page before you rely on them.) **The page marks middleware provisional**: the signature and meaning may change in a 2.x minor release. ([MW](https://py.sdk.modelcontextprotocol.io/v2/advanced/middleware/))
 
 **The docs' example is not a rate limit.** It is a concurrency cap, `max_concurrent_tool_calls(limit)`. It checks `ctx.method != "tools/call"`, refuses when `running >= limit` with `MCPError(code=SERVER_BUSY, ...)`, and decrements in `finally`. The page's prose reads: "MCP defines no "server busy" error code, so `SERVER_BUSY` is this server's own." (`SERVER_BUSY = 1`). A middleware `MCPError` reaches the client application, not the model; the next message goes through. ([MW](https://py.sdk.modelcontextprotocol.io/v2/advanced/middleware/)) The page shows no per-caller or time-window limiter. ([MW](https://py.sdk.modelcontextprotocol.io/v2/advanced/middleware/)) A real limiter needs a per-caller key and a time window. Part 15 builds a small one. That code is the content team's own.
 
@@ -335,8 +335,8 @@ For rules per tool, `get_access_token()` (from `mcp.server.auth.middleware.auth_
 - Secrets must "Never be logged". Use masking or encryption.
 - Environment variables "are generally accessible to all processes and may be included in logs or system dumps". The guide rates them "not recommended unless the other methods are not possible".
 - Section 5.1 lists three ways to inject a secret: mounted volumes, fetching from a secret store, and environment variables. The page does not say "prefer" for the first two. Any ranking of them is the content team's reading. A **secret manager** (secret store) is a service that stores secrets and hands them to authorised programs. An **orchestrator** is the system that starts and manages your programs, for example a container platform.
-- Mounted volumes: "Ensure that these mounts are mounted in by the orchestrator and never built-in". A built-in mount leaks the secret through the container definition.
-- Rotate regularly. A restart does not revoke a stolen credential.
+- Mounted volumes: the page says to keep secrets "within a particular config/secret file" (re-seen 2026-12-02). An earlier read also quoted "Ensure that these mounts are mounted in by the orchestrator and never built-in" and said a built-in mount leaks the secret through the container definition. Those words were not seen again in the 2026-12-02 re-check, so treat them as unconfirmed.
+- Rotate regularly. A restart does not revoke a stolen credential. (The restart sentence was not re-confirmed on 2026-12-02; see 3.19b.)
 
 **What is not verified.** No source in the brief covers file permissions for mounted secrets (the OWASP page does not discuss them), and no product (Vault, AWS Secrets Manager, cloud KMS) was researched. So this lesson gives no permission advice and describes no product. Check your platform's documentation for both.
 
@@ -350,7 +350,7 @@ Part 16 shows the code and the tests. Product detail comes in topic 13.7 (deploy
 
 ### 3.19b Secret store, sidecar, lifecycle, dynamic secrets and audit (added 2026-11, deepening)
 
-All facts here come from the OWASP Secrets Management cheat sheet. ([OWASP-SECRETS](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)) Reasoning added by the content team is marked.
+All facts here come from the OWASP Secrets Management cheat sheet. ([OWASP-SECRETS](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)) Reasoning added by the content team is marked. The page was re-opened on 2026-12-02 through a summarising tool whose wording varies between fetches. Quotes marked "not seen again" were read earlier but not re-confirmed.
 
 **Three ways in, again.** A mounted file is put on disk by the platform, and your code reads it. A secret store is a remote service that your code (or a helper) asks for the value. An environment variable puts the value in the process's own settings. OWASP lists all three in section 5.1 and rates only the last as "not recommended unless the other methods are not possible".
 
@@ -358,20 +358,15 @@ All facts here come from the OWASP Secrets Management cheat sheet. ([OWASP-SECRE
 
 **Lifecycle.** A secret has a life: it is created, used, expires, and is revoked. **Revoking** means making the secret stop working at its source.
 
-- **Creation.** "New secrets must be securely generated and cryptographically robust enough for their purpose." Give each secret only the minimum privileges its role needs.
-- **Expiry.** "You should create secrets to expire after a defined time where possible." And: "Applications should verify that the secret is still active before trusting it."
-- **Revocation.** "When secrets are no longer required or potentially compromised, you must securely revoke them to restrict access."
+These come from section 2.7, "Secret Lifecycle", as re-read on 2026-12-02. (The page has bullets under 2.7, not numbered subsections 2.7.3 or 2.7.4.)
 
-**Dynamic and short-lived secrets.** A **dynamic secret** is one created on demand for one consumer, instead of one shared key that lives for years. OWASP: "Dynamic secrets should be used where possible to reduce the surface area of credential reuse." "Configure a short lease duration and revoke credentials when they are no longer needed." A **lease** is the period during which the secret is valid. The same page repeats the point from section 3.5: "Restarting the application does not itself revoke stolen credentials; they remain usable until the backing service expires or revokes them." Content team's link to Part 16: a short lease only helps if the tool re-reads the file, as Part 16 does. A key read once at import time would outlive its lease and then fail.
+- **Creation.** "Generate secrets using the operating system or runtime platform's cryptographically secure random number generator." (An earlier read also quoted "cryptographically robust enough for their purpose" and a minimum-privilege rule; those were not seen again on 2026-12-02, so treat them as unconfirmed.)
+- **Expiry.** "Enforce explicit validity bounds and time-to-live (TTL) leases where supported", and "a TTL configured in a secrets manager only expires the lease in the vault." (An earlier quote, "Applications should verify that the secret is still active before trusting it", was not seen again; treat it as unconfirmed.)
+- **Revocation.** "Explicitly and immediately revoke secrets when they are no longer required."
 
-**Audit.** Auditing means keeping a record of who touched which secret. OWASP: "You must implement auditing securely to be resilient against attempts to tamper with or delete the audit logs." The minimum events it lists include:
+**Dynamic and short-lived secrets.** A **dynamic secret** is one created on demand for one consumer, instead of one shared key that lives for years. OWASP section 2.4 says to "generate ephemeral credentials dynamically on demand for each workload session". A **lease** is the period during which the secret is valid. Earlier reads also quoted "Dynamic secrets should be used where possible...", "Configure a short lease duration...", and "Restarting the application does not itself revoke stolen credentials; they remain usable until the backing service expires or revokes them." None of those three was seen again on 2026-12-02, so treat them as unconfirmed; the restart point is also the content team's safe reading. Content team's link to Part 16: a short lease only helps if the tool re-reads the file, as Part 16 does. A key read once at import time would outlive its lease and then fail.
 
-- who requested a secret, and for what system and role;
-- whether the request was approved;
-- when the secret was used, and by whom or what;
-- "Whether there were any attempts to reuse expired secrets."
-
-OWASP adds: "It is essential that all auditing has correct timestamps." (The tamper, approval, expired-reuse and timestamp quotes were re-read on 2026-12-01. The wordings for "who requested" and "when used" were reported by a reviewer and not in that re-read, so check the page before you quote them.)
+**Audit.** Auditing means keeping a record of who touched which secret. Section 2.6 says: "Audit logs must capture secrets-specific events:" and lists "Secret access requests, approvals, and rejections, recording the requesting identity, target secret, and role." The page does not call this a "minimum" list. An earlier read also quoted a "when the secret was used, and by whom or what" event. It is not in the 2.6 list (the page's incident section 9.2 only asks responders "When did they use it?" and "Who had access?"), so do not quote it. Earlier reads also quoted "resilient against attempts to tamper with or delete the audit logs", "Whether there were any attempts to reuse expired secrets" and "correct timestamps". Those were not seen again on 2026-12-02. Keep them as unconfirmed advice: protect audit logs from tampering, record refused or expired-secret use, and timestamp every event.
 
 **Still not verified.** File permissions for mounted secrets, and any named product (Vault, AWS Secrets Manager, cloud KMS). No source in the brief covers them. A secret-store call is not coded in this lesson, because the brief has no client code for one.
 

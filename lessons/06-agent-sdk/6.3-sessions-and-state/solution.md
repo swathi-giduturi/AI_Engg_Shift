@@ -195,6 +195,7 @@ Do not fix these now. Name them when you grade yourself.
 - Everything is on one machine. On another host the session file does not exist, and only the fallback path would work. A `session_store` adapter or copying the `.jsonl` file are the other documented options.
 - A very long resumed session may be compacted, and early instructions may be lost. Rules that must persist belong in CLAUDE.md.
 - Ctrl-C is not caught, because it is not an ordinary exception. The ledger is still correct, because every save happens before or during the stream.
+- A run that ends on a refusal or a failed final request can still have subtype `"success"`; this script saves it as done. Check `stop_reason` and `terminal_reason` (lesson 3.14) before saving `"success"`. Source: the Python reference, section `ResultError` (the URL is in `resources.md`, fact 50). Why it matters: `run_job` returns `"success"` at once on the next start, so a failed run is never resumed. A fix would be to save a different status (for example `"needs_review"`) when `stop_reason == "refusal"` or `terminal_reason == "api_error"`. The exercise checks do not test this, so the reference leaves it out.
 
 ### A.5 Part 2 reference: `hardening.py` (added 2026-11, deepening)
 

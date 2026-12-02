@@ -606,13 +606,13 @@ Parts 1 to 4 left four holes that rules alone cannot close: a script that opens 
 |---|---|---|
 | J11 | Bash commands run inside the operating-system sandbox | If the sandbox cannot start, Claude Code stops instead of running unsandboxed. A command that failed inside the sandbox is never retried outside it |
 | J12 | A script run through Bash must not be able to read the outside vault folder | The sandbox refuses it, even when someone approves the prompt |
-| J13 | The organization's non-negotiable rules | Drafted as managed settings: nobody can add allow rules, bypass mode cannot be entered, `.env` files and a `secrets` folder are denied, prompts that nobody can answer become denials, the sandbox settings of J11 are repeated, and a sandboxed command is refused (not prompted) when it reaches a host outside the allowed list, in every permission mode |
+| J13 | The organization's non-negotiable rules | Drafted as managed settings: nobody can add allow rules, bypass mode cannot be entered, `.env` files and a `secrets` folder are denied, prompts that nobody can answer become denials, the sandbox settings of J11 are repeated, and a sandboxed command is refused (not prompted) when it reaches a host outside the allowed list, in every permission mode. The managed file carries its own allowed-hosts list, because under the lock a repository's list is ignored |
 
 ### Requirements
 
 **R6. The sandbox block.** Add a top-level `"sandbox"` key to `.claude/settings.json` that meets J11 and J12. The file must stay strict JSON, and every check from parts 1 to 4 must still pass. For the network, allow only the two hosts a Python project needs to install packages: `pypi.org` and `files.pythonhosted.org`. (These are example hosts for this exercise.) Do **not** put `sandbox.network.strictAllowlist` in this file. The sandboxing page says it works "in user, managed, or CLI `--settings` settings" and that setting it in a repository's `.claude/settings.json` or `.claude/settings.local.json` "has no effect" (`resources.md` fact 35). So with the project file alone, a host outside the allowed list still follows the permission mode: in `default` mode you get a prompt, and one approval opens the connection. That is expected here. The hard refusal comes from R7.
 
-**R7. `managed-draft.json`.** A strict JSON file in the project root that meets J13. Use only keys named in `lesson.md` (Concept Q and Concept R) and `resources.md` fact 35. Put `sandbox.network.strictAllowlist: true` here, so that a host outside the allowed list is refused in every permission mode once the file is delivered as managed settings. Do not install it.
+**R7. `managed-draft.json`.** A strict JSON file in the project root that meets J13. Use only keys named in `lesson.md` (Concept Q and Concept R) and `resources.md` fact 35. Put `sandbox.network.strictAllowlist: true` here, so that a host outside the allowed list is refused in every permission mode once the file is delivered as managed settings. Also put `sandbox.network.allowedDomains` here with the same two hosts as R6 (`pypi.org`, `files.pythonhosted.org`). The sandboxing page says that a `strictAllowlist` set in managed, `--settings` or user settings makes Claude Code ignore "The proxy ports, `allowedDomains`, and `WebFetch(domain:...)` allow rules" in a repository's settings, and that the lock "covers a repository's entries" (`resources.md` fact 35). So once the lock is on, the project file's list from R6 no longer counts, and without its own list in the managed file `pip install` would be refused. Do not install the file.
 
 **R8. `policy_check.py`.** Four functions. The check script imports them.
 
@@ -641,7 +641,7 @@ Parts 1 to 4 left four holes that rules alone cannot close: a script that opens 
 - Do not put `autoMode`, `bypassPermissions` or `auto` in any file.
 - Do not write to any system folder, and do not edit `~/.claude/settings.json`.
 - The sandbox block goes in the shared file, not the local file, because J11 and J12 are team rules.
-- `sandbox.network.strictAllowlist` goes in `managed-draft.json` only, never in the project or local file.
+- `sandbox.network.strictAllowlist` goes in `managed-draft.json` only, never in the project or local file. The managed draft repeats the `allowedDomains` list, because the lock makes Claude Code ignore the repository's list.
 - Type the files yourself.
 
 ### How to check it works
@@ -786,10 +786,13 @@ check("E7 bypass mode disabled and a .env deny rule present",
 check("E8 permissions.denyInsteadOfPrompting is true",
       perms.get("denyInsteadOfPrompting") is True)
 check("E9 managed sandbox repeats failIfUnavailable true and allowUnsandboxedCommands false, "
-      "and sets network.strictAllowlist true",
+      "sets network.strictAllowlist true and lists pypi.org and files.pythonhosted.org in "
+      "network.allowedDomains",
       msandbox.get("enabled") is True and msandbox.get("failIfUnavailable") is True
       and msandbox.get("allowUnsandboxedCommands") is False
-      and msandbox.get("network", {}).get("strictAllowlist") is True)
+      and msandbox.get("network", {}).get("strictAllowlist") is True
+      and {"pypi.org", "files.pythonhosted.org"} <= set(
+          msandbox.get("network", {}).get("allowedDomains", [])))
 
 print(f"{passed} passed, {failed} failed")
 raise SystemExit(1 if failed else 0)

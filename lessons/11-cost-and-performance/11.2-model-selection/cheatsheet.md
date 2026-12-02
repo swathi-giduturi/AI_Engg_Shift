@@ -125,7 +125,7 @@ Setup: `pip install anthropic`; key read from `ANTHROPIC_API_KEY`. 11.1 names: `
 | Haiku 5.5 | adaptive default; `disabled` ok at `high` or below; `enabled`/`between_tools` = 400 |
 | Fable 5.2 | adaptive only |
 
-**Forced `tool_choice` (`any` / `tool`).** 400 on Opus 5.5 and Sonnet 5.5 (`tool_choice: type "tool" and "any" are not supported for this model.`). Use `auto` + `strict: true` or structured outputs. Docs show Haiku 5.5 accepting it (with thinking on: not found). Down-swap to Haiku is safe; up-swap breaks.
+**Forced `tool_choice` (`any` / `tool`).** 400 on Opus 5.5 and Sonnet 5.5 (`tool_choice: type "tool" and "any" are not supported for this model.`). Use `auto` + `strict: true` or structured outputs. Docs show Haiku 5.5 accepting it. With thinking: the advisor page says adaptive thinking supports forced tool use and `thinking: {type: "enabled"}` gives 400 (Haiku 5.5 is adaptive by default). Confirm with a real Haiku 5.5 call. Down-swap to Haiku is safe; up-swap breaks.
 
 **Latency.** Labels: Fable/Opus Moderate, Sonnet Fast, Haiku Fastest (relative only; no absolute numbers in docs). TTFT, TTLT, OTPS; report p50 and p90. TTLT is about calls x TTFT + output tokens / OTPS + extra. Fast mode (`speed: "fast"`, up to 2.5x OTPS, not TTFT): Fable 5.2, Mythos 5.2, Opus 5.5 only; Opus 5.5 fast $8 / $40; not Haiku/Sonnet; 429 when over its own limit.
 

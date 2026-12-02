@@ -778,12 +778,14 @@ The shape is the content team's own code, built on the reference code for `count
 
 ### Part 8 — reconcile token totals with the Analytics API (learning prototype) (added 2026-11, deepening)
 
-A separate script. It needs a key that can read the Admin API (see 3.12) and the beta feature. Replace the dates with your own window. Replace `AGENT_KEY_ID` with the ID of the API key your agent runs under (it looks like `apikey_...`; Console orgs only). Without that filter the call returns the whole organization.
+A separate script. It needs a key that can read the Admin API (see 3.12) and the beta feature. Put that key in `ANTHROPIC_ADMIN_KEY`. Section 3.12 says workspace API keys do not work here, so the agent's own key, which `anthropic.Anthropic()` reads from `ANTHROPIC_API_KEY`, will be rejected. Never print or commit the Admin key. Replace the dates with your own window. Replace `AGENT_KEY_ID` with the ID of the API key your agent runs under (it looks like `apikey_...`; Console orgs only). Without that filter the call returns the whole organization.
 
 ```python
+import os
 import anthropic
 
-client = anthropic.Anthropic()   # use the separate collector key (3.12)
+# The Admin-capable key, not the agent's own key (3.12).
+client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_ADMIN_KEY"])
 AGENT_KEY_ID = "apikey_REPLACE_ME"   # your agent's own key ID, not the secret
 NO_MODEL = "(no model: code execution)"
 
@@ -872,7 +874,7 @@ Anthropic's cookbook has a latency-optimization notebook that, as the latency pa
 
 **It is reconciled with the invoice side, on a schedule.**
 
-- Weekly, not per run. Pull `analytics/usage` grouped by `model` for the same window as your own log. Tokens first (counts), dollars second (estimates). A token gap means missing calls; a dollar gap with equal tokens means the price table. (Team advice; endpoints in [usage-cost-analytics-api](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api).)
+- Weekly, not per run. Pull `analytics/usage` grouped by `model` for the same window as your own log. Filter to your agent's own `api_key_ids[]` or `workspace_ids[]` (Console orgs). Compare tokens first, then dollars. Where Anthropic shows more tokens, rule out other keys, users or products in the org first, then a window still filling (up to 24 hours), then calls missing from your log. A dollar gap with equal tokens means the price table. (Team advice; endpoints in [usage-cost-analytics-api](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api).)
 - Use a separate key for the collecting service, in a secrets manager, with an expiry. ([usage-cost-analytics-api](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api))
 - Do not bill tenants from SDK estimates. The docs say not to. Bill from your own usage log, reconciled to the Admin API. (Team advice.)
 

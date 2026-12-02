@@ -208,7 +208,7 @@ Hand arithmetic on table cat 0.5, dog 0.3, car 0.15, moon 0.05 (lesson section 5
 - API version `2026-10-21` removed `temperature`, `top_p`, `top_k` (versioning page).
 - Ollama defaults: temperature 0.8, top_k 40, top_p 0.9, seed 0 (Ollama Modelfile docs).
 - HF greedy generates at most 20 new tokens unless set (HF docs). HF blog examples: `temperature=0.6`, `top_k=50`, `top_p=0.92`.
-- Price per MTok in / out: Haiku 5.5 $0.10 / $0.50 (up to 100k-token prompts; $0.50 / $2.50 above), Sonnet 5.5 $2 / $10, Opus 5.5 $4 / $20, Fable 5.2 $8 / $40. Output = 5x input. Cache read 0.05x (Sonnet 5.5, Opus 5.5) or 0.1x (most others). Thinking billed as output (pricing page). Why output costs more: no source says.
+- Price per MTok in / out: Haiku 5.5 $0.10 / $0.50 (up to 100k-token prompts; $0.50 / $2.50 above), Sonnet 5.5 $2 / $10, Opus 5.5 $4 / $20, Fable 5.2 $8 / $40. Output = 5x input. Cache read 0.05x (Sonnet 5.5, Opus 5.5), 0.025x (Fable 5.2, Mythos 5.2, Fable 5.1, Mythos 5.1), 0.1x (all other models). Thinking billed as output (pricing page). Why output costs more: no source says.
 - 1M window at standard rate on Claude 4.6+ except Haiku 5.5 (pricing page). Long chats cost more because history is resent each turn.
 - GPT-3: 175B parameters, just under 28,000 matrices, 12,288-dim embeddings, 96 heads, 2048 context, 50,257 vocab. Paper base model: 8 heads, 6 layers. Attention pattern size = context squared.
 - Fast mode: up to 2.5x output tokens per second at premium price.

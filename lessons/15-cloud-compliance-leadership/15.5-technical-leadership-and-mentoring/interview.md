@@ -116,7 +116,7 @@ Five questions an interviewer may ask for an agent engineering role. They map to
 - Rules with zero exceptions go in deterministic mechanisms: deny rules, hooks of type `command`, `http` or `mcp_tool`, or managed settings. Prompt text and CLAUDE.md are "non-deterministic".
 - A `prompt` or `agent` hook asks another model, so it is not enforcement. Auto mode is a classifier, so "never" rules belong in deny rules or hooks.
 - Use `onFailure: "block"` when the action should stop if the hook itself fails.
-- Know the limit of deny rules: "Rules match tool calls, not intent". A `Read` deny catches `cat .env` but "won't catch a script that opens the file", and a `WebFetch` deny does nothing about `curl` unless the sandbox is on. For OS-level limits, turn on the sandbox with `/sandbox`.
+- Know the limit of deny rules: "Rules match tool calls, not intent". A `Read` deny catches `cat .env` but "won't catch a script that opens the file", and a `WebFetch` deny does nothing about `curl` unless the sandbox is on. For OS-level limits, turn on the sandbox with `/sandbox`, and for a never-rule use strict mode (the `/sandbox` Overrides tab): by default Claude can ask to retry a blocked command outside the sandbox through the normal permission flow, and strict mode turns that retry off.
 - The counter-risk: too many enforced rules; the page's rough signal is around forty, where most are probably preferences.
 - In review, ask: which rules are in config and which only in prose? Name the sources, and say that config details can change between releases.
 

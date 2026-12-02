@@ -429,6 +429,7 @@ If run 1 finishes inside 3 turns, the task was too small to interrupt. Lower `ma
 **What this prototype does not do**
 
 - It has no fallback when the resume itself fails, for example when the session file is missing. A failure of that kind may yield no result message. ([sessions](https://code.claude.com/docs/en/agent-sdk/sessions)) A fuller program would then start a fresh session and pass in what it knows.
+- A run that ends on a refusal or a failed final request can still have subtype `"success"`; this script saves it as done and the next start prints `Task already finished.` Check `stop_reason` and `terminal_reason` (3.14) before saving `"success"`. ([python reference](https://code.claude.com/docs/en/agent-sdk/python), section `ResultError`)
 - It does not keep a checklist of finished steps (see section 6).
 - It handles one task and one session. It is not safe for several users.
 - `state.json` is written in one step with no protection against a crash during the write.

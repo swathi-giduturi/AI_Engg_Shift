@@ -129,7 +129,7 @@ Score each 0, 1 or 2. Maximum 12.
 | # | Item | What "fully" looks like |
 |---|---|---|
 | QB1 | Message quality | Every error string says what happened and what to try, and the denial says "do not retry" |
-| QB2 | Exception text | The model receives the exception **type**, not its text (check B4f), and you can say why |
+| QB2 | Exception text | The model receives the exception **type**, not its text (check B4f), and you can say why. This is content team advice, not an official rule: send only the type to the model, and log the full text |
 | QB3 | One place for the dot rule | The cleaning rule lives in one function or one regular expression, not two copies |
 | QB4 | Timeout order | The timeout branch comes before the general `except`; you can explain why a timeout is also an exception |
 | QB5 | Redaction | One small function does it, and it matches keys case-insensitively |
@@ -163,7 +163,7 @@ Score each 0, 1 or 2. Maximum 12.
 **Security**
 
 - Argument values in the prompt shown to the human. The spec says show the inputs before the call to prevent exfiltration, so a real UI must show them to the **user**. This exercise only asks for names in the prompt string so no value reaches a log. Note that a real approval screen needs the values, and say where they would be shown safely.
-- Raw payloads or exception text sent to the model or logged. The text of an unknown exception can hold a secret.
+- Raw payloads or exception text sent to the model or logged. The text of an unknown exception may hold a secret (content team advice, unverified in any source: send the type to the model, log the full text).
 - Secrets nested **inside** argument values. Your `redact` only checks top-level key names. Write that down as a gap.
 - The `destructiveHint` annotation used to decide what needs approval. The spec says annotations are untrusted unless the server is trusted, so the `confirm` set must be yours.
 - A text-only mapping of a resource link followed automatically. A link returned by a tool is not guaranteed to be safe or to exist in `resources/list`.
