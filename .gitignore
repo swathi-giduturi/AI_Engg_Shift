@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+
+# Python environments and caches
+.venv*/
+__pycache__/
+*.pyc
+
+# Secrets (the course never stores real keys; this keeps it that way)
+.env
+.env.*
+
+# Build output and dependencies of the study app
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Stray empty lockfile at the course root
+/package-lock.json

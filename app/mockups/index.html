@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course App — Visual mock-up</title>
+<style>
+  :root{
+    --bg:#fbfaf7; --surface:#ffffff; --surface2:#f3f1ec; --text:#1f2328; --muted:#5f6670; --line:#e3e0d8;
+    --accent:#2f5d8a; --accent-ink:#ffffff; --accent-soft:#e6eef6;
+    --done:#2e7d4f; --progress:#b7791f; --due:#b3402f; --locked:#8a8f98;
+    --code:#f4f2ec; --radius:10px;
+  }
+  :root[data-theme="dark"]{
+    --bg:#16181b; --surface:#1e2125; --surface2:#262a2f; --text:#e8e6e1; --muted:#a3a8b0; --line:#33373d;
+    --accent:#7fb0df; --accent-ink:#10202e; --accent-soft:#22313f;
+    --done:#6cc08f; --progress:#e0a94b; --due:#ef8f7e; --locked:#79808a; --code:#22262b;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#16181b; --surface:#1e2125; --surface2:#262a2f; --text:#e8e6e1; --muted:#a3a8b0; --line:#33373d;
+      --accent:#7fb0df; --accent-ink:#10202e; --accent-soft:#22313f;
+      --done:#6cc08f; --progress:#e0a94b; --due:#ef8f7e; --locked:#79808a; --code:#22262b;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  a{color:var(--accent)}
+  .banner{background:var(--accent-soft);color:var(--text);border-bottom:1px solid var(--line);padding:8px 16px;font-size:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .banner b{font-weight:600}
+  .shell{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 42px)}
+  nav.side{border-right:1px solid var(--line);padding:16px;background:var(--surface);position:sticky;top:0;align-self:start;height:calc(100vh - 42px)}
+  .brand{font-weight:700;font-size:18px;margin-bottom:18px}
+  .brand small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+  nav.side button{display:flex;width:100%;text-align:left;gap:10px;align-items:center;background:none;border:0;color:var(--text);padding:9px 10px;border-radius:8px;font:inherit;cursor:pointer}
+  nav.side button:hover{background:var(--surface2)}
+  nav.side button[aria-current="page"]{background:var(--accent-soft);font-weight:600}
+  nav.side .sep{height:1px;background:var(--line);margin:12px 0}
+  main{padding:24px clamp(16px,4vw,40px);max-width:1180px;width:100%}
+  h1{font-size:26px;margin:0 0 4px} h2{font-size:18px;margin:28px 0 10px} h3{font-size:15px;margin:0}
+  .sub{color:var(--muted);margin:0 0 20px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .grid{display:grid;gap:14px}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .btn{display:inline-block;background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+  .btn.ghost{background:none;color:var(--accent);border:1px solid var(--line)}
+  .muted{color:var(--muted)} .small{font-size:13px}
+  .bar{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden}
+  .bar>i{display:block;height:100%;background:var(--accent);border-radius:99px}
+  .stat{font-size:28px;font-weight:700;line-height:1.1}
+  .pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .pill.done{color:var(--done);border-color:var(--done)} .pill.prog{color:var(--progress);border-color:var(--progress)}
+  .pill.due{color:var(--due);border-color:var(--due)} .pill.lock{color:var(--locked)}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:var(--locked)}
+  .dot.done{background:var(--done)} .dot.prog{background:var(--progress)} .dot.due{background:var(--due)}
+  details.mod{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px}
+  details.mod>summary{cursor:pointer;padding:12px 16px;display:flex;gap:12px;align-items:center;list-style:none}
+  details.mod>summary::-webkit-details-marker{display:none}
+  details.mod>summary .title{font-weight:600;flex:1}
+  details.mod .bar{width:110px}
+  .row{display:grid;grid-template-columns:48px 1fr auto auto;gap:12px;align-items:center;padding:9px 16px;border-top:1px solid var(--line)}
+  .row .id{color:var(--muted);font-variant-numeric:tabular-nums}
+  .tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin:16px 0}
+  .tabs button{background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:9px 12px;font:inherit;cursor:pointer;white-space:nowrap}
+  .tabs button[aria-selected="true"]{color:var(--text);border-bottom-color:var(--accent);font-weight:600}
+  .topic{display:grid;grid-template-columns:200px minmax(0,1fr) 230px;gap:24px}
+  .topic aside{font-size:14px}
+  .topic aside .item{display:flex;align-items:center;padding:5px 0;color:var(--muted)}
+  .topic aside .item.cur{color:var(--text);font-weight:600}
+  .prose{max-width:70ch}
+  .prose p{margin:0 0 14px}
+  pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font:13.5px/1.5 ui-monospace,Menlo,monospace;position:relative;margin:0 0 14px}
+  pre .copy{position:absolute;top:8px;right:8px;font:12px system-ui;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--muted)}
+  .stepper{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+  .stepper span{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--surface2);color:var(--muted)}
+  .stepper span.on{background:var(--accent);color:var(--accent-ink)} .stepper span.ok{color:var(--done)}
+  .gate{border:1px dashed var(--line);border-radius:var(--radius);padding:18px;text-align:center;background:var(--surface)}
+  .notice{border-left:4px solid var(--progress);background:var(--surface2);padding:10px 14px;border-radius:6px;font-size:14px;margin:0 0 16px}
+  .flash{max-width:520px;margin:0 auto;text-align:center;padding:36px 28px}
+  .flash .q{font-size:20px;font-weight:600;margin:8px 0 22px}
+  .rate{display:flex;gap:10px;justify-content:center;margin-top:16px}
+  textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--text);font:inherit}
+  .hide{display:none}
+  .toggle{margin-left:auto}
+  @media (max-width:980px){ .topic{grid-template-columns:minmax(0,1fr)} .topic aside{display:none} }
+  @media (max-width:720px){
+    .shell{grid-template-columns:1fr}
+    nav.side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:8px}
+    nav.side .brand,nav.side .sep{display:none} nav.side button{width:auto;white-space:nowrap}
+    .row{grid-template-columns:40px 1fr auto}.row .hours{display:none}
+  }
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="banner">
+  <span><b>Mock-up, not the real app.</b> Sample progress numbers are made up. Topic names and the module list come from the course.</span>
+  <span><button class="btn ghost" id="theme" aria-label="Switch light or dark theme">Dark / light</button></span>
+</div>
+<div class="shell">
+  <nav class="side" aria-label="Main">
+    <div class="brand">Course App<small>Agent Engineer path (working name)</small></div>
+    <button data-go="dash" aria-current="page">Dashboard</button>
+    <button data-go="road">Roadmap</button>
+    <button data-go="topic">Topic page</button>
+    <button data-go="cards">Interview cards</button>
+    <div class="sep"></div>
+    <button disabled class="muted">Cheat sheets</button>
+    <button disabled class="muted">Search</button>
+    <button disabled class="muted">Progress</button>
+    <button disabled class="muted">Settings</button>
+  </nav>
+
+  <main>
+  <!-- DASHBOARD -->
+  <section id="dash">
+    <h1>Welcome back</h1>
+    <p class="sub">Sample data: 14 of 87 topics done, 2 revision items due.</p>
+    <div class="card" style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+      <div>
+        <div class="muted small">Continue where you left off</div>
+        <h3 style="font-size:20px;margin:2px 0">2.2 Tool use and the hand-written agent loop</h3>
+        <div class="muted small">Step: Lab, 3 of 9 steps &middot; about 45 min left</div>
+      </div>
+      <button class="btn" data-go="topic">Continue</button>
+    </div>
+    <div class="grid g3" style="margin-top:14px">
+      <div class="card"><div class="muted small">Topics done</div><div class="stat">14 <span class="muted small">/ 87</span></div><div class="bar" style="margin-top:8px"><i style="width:16%"></i></div></div>
+      <div class="card"><div class="muted small">Hours done</div><div class="stat">96 <span class="muted small">/ ~635 est.</span></div><div class="bar" style="margin-top:8px"><i style="width:15%"></i></div></div>
+      <div class="card"><div class="muted small">Revision due today</div><div class="stat" style="color:var(--due)">2</div><div class="small muted" style="margin-top:6px">1.4 Async code (rated Weak) &middot; 2.1 Quiz 60%</div></div>
+    </div>
+    <h2>Modules</h2>
+    <div class="grid g3">
+      <div class="card"><h3>01 Foundations</h3><div class="bar" style="margin:8px 0"><i style="width:100%"></i></div><span class="pill done">9 / 9 + lab</span></div>
+      <div class="card"><h3>02 Claude API</h3><div class="bar" style="margin:8px 0"><i style="width:25%"></i></div><span class="pill prog">2 / 8 in progress</span></div>
+      <div class="card"><h3>03 Claude Code</h3><div class="bar" style="margin:8px 0"><i style="width:0"></i></div><span class="pill lock">0 / 5</span></div>
+    </div>
+    <h2>Recent notes</h2>
+    <div class="card small"><b>2.2</b> &middot; "max_turns is a team safeguard, not from the docs." <span class="muted">(yesterday)</span></div>
+  </section>
+
+  <!-- ROADMAP -->
+  <section id="road" class="hide">
+    <h1>Roadmap</h1>
+    <p class="sub">All 16 modules in build order. Tags show which job-description lines a topic covers. Locked-looking topics still open.</p>
+    <details class="mod" open>
+      <summary><span class="title">01 Foundations</span><span class="muted small">9 topics + lab</span><span class="bar"><i style="width:100%"></i></span><span class="pill done">done</span></summary>
+      <div class="row"><span class="id">1.1</span><span>Python working environment</span><span class="pill done">done</span><span class="muted small hours">~9 h</span></div>
+      <div class="row"><span class="id">1.2</span><span>Type hints and data models</span><span class="pill done">done</span><span class="muted small hours">~8 h</span></div>
+      <div class="row"><span class="id">1.4</span><span>Async code</span><span class="pill due">revise</span><span class="muted small hours">~8 h</span></div>
+    </details>
+    <details class="mod" open>
+      <summary><span class="title">02 Claude API</span><span class="muted small">8 topics + lab</span><span class="bar"><i style="width:25%"></i></span><span class="pill prog">in progress</span></summary>
+      <div class="row"><span class="id">2.1</span><span>Messages, roles, system prompts, request settings, stop reasons</span><span class="pill done">done</span><span class="muted small hours">~8 h</span></div>
+      <div class="row"><span class="id">2.2</span><span>Tool use and the hand-written agent loop <span class="pill" style="margin-left:6px">R3</span></span><span class="pill prog">in progress</span><span class="muted small hours">~10 h</span></div>
+      <div class="row"><span class="id">2.3</span><span>Structured output</span><span class="pill lock">needs 2.2</span><span class="muted small hours">~7 h</span></div>
+      <div class="row"><span class="id">2.4</span><span>Errors, retries and rate limits</span><span class="pill lock">needs 2.2</span><span class="muted small hours">~7 h</span></div>
+    </details>
+    <details class="mod"><summary><span class="title">03 Claude Code</span><span class="muted small">5 topics + lab</span><span class="bar"><i style="width:0"></i></span><span class="pill lock">not started</span></summary></details>
+    <details class="mod"><summary><span class="title">04 Extending Claude Code</span><span class="muted small">5 topics + lab</span><span class="bar"><i style="width:0"></i></span><span class="pill lock">not started</span></summary></details>
+    <p class="muted small">...and 12 more modules, including the three projects.</p>
+  </section>
+
+  <!-- TOPIC -->
+  <section id="topic" class="hide">
+    <div class="muted small">Module 02 &rsaquo; Claude API</div>
+    <h1>2.2 Tool use and the hand-written agent loop</h1>
+    <div class="stepper" aria-label="Study path">
+      <span class="ok">Lesson &#10003;</span><span class="on">Lab</span><span>Exercise</span><span>Debug</span><span>Solution</span><span>Rubric</span><span>Quiz</span><span>Interview</span><span>Cheat sheet</span>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="false" data-tab="lesson">Lesson</button>
+      <button role="tab" aria-selected="true" data-tab="lab">Lab</button>
+      <button role="tab" aria-selected="false" data-tab="exercise">Exercise</button>
+      <button role="tab" aria-selected="false" data-tab="debug">Debug</button>
+      <button role="tab" aria-selected="false" data-tab="solution">Solution</button>
+      <button role="tab" aria-selected="false" data-tab="quiz">Quiz</button>
+      <button role="tab" aria-selected="false" data-tab="more">Rubric &middot; Interview &middot; Cheat sheet &middot; Sources</button>
+    </div>
+    <div class="topic">
+      <aside aria-label="Topics in this module">
+        <div class="item"><span class="dot done"></span>2.1 Messages</div>
+        <div class="item cur"><span class="dot prog"></span>2.2 Tool use</div>
+        <div class="item"><span class="dot"></span>2.3 Structured output</div>
+        <div class="item"><span class="dot"></span>2.4 Errors, retries</div>
+        <div class="item"><span class="dot"></span>2.5 Streaming</div>
+      </aside>
+      <article class="prose" id="pane">
+        <p class="notice"><b>Content status: PASS with minor items.</b> 2 items open that touch the lab. Code in this lab was run offline once by a small model. <a href="#">See the review</a></p>
+        <h3 style="font-size:20px;margin-bottom:8px">Step 3. Send a tool result back</h3>
+        <p>The model asked for a tool. Run it, then reply with a <code>tool_result</code> block that carries the same <code>tool_use_id</code>.</p>
+<pre><span class="copy">Copy</span>messages.append({"role": "assistant", "content": response.content})
+messages.append({"role": "user", "content": [
+    {"type": "tool_result", "tool_use_id": block.id, "content": result}
+]})</pre>
+        <p><b>You should see:</b> a second response with <code>stop_reason</code> <code>end_turn</code>.</p>
+        <button class="btn">Mark step done</button>
+      </article>
+      <aside aria-label="On this page">
+        <div class="card" style="margin-bottom:12px"><b>Status</b><div class="small muted" style="margin:6px 0">Complete when you explained it back and passed the exercise.</div>
+          <label class="small"><input type="checkbox"> I explained it back</label><br>
+          <label class="small"><input type="checkbox"> Exercise passed</label></div>
+        <div class="card"><b>Notes</b><textarea aria-label="Notes for this topic" placeholder="Your notes for 2.2"></textarea></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- CARDS -->
+  <section id="cards" class="hide">
+    <h1>Interview cards</h1>
+    <p class="sub">Topic 2.2 &middot; question 2 of 7</p>
+    <div class="card flash">
+      <div class="pill">Senior level</div>
+      <div class="q">Your agent loop never stops. What are the three ways to bound it, and which would you pick first?</div>
+      <div id="answer" class="hide prose" style="text-align:left"><p><b>Strong answer notes</b></p><p>A turn limit, a token or cost budget, and a stop-reason check. Pick the turn limit first because it is the simplest guard against loops...</p></div>
+      <button class="btn" id="reveal">Show strong-answer notes</button>
+      <div class="rate hide" id="rate"><button class="btn ghost">Weak</button><button class="btn ghost">OK</button><button class="btn">Strong</button></div>
+      <p class="small muted" style="margin-top:18px">Keys: Space reveals, 1 / 2 / 3 rates.</p>
+    </div>
+  </section>
+  </main>
+</div>
+
+<script>
+  const root = document.documentElement;
+  document.getElementById('theme').onclick = () => {
+    const dark = getComputedStyle(root).getPropertyValue('--bg').trim() === '#16181b';
+    root.setAttribute('data-theme', dark ? 'light' : 'dark');
+  };
+  const secs = ['dash','road','topic','cards'];
+  function go(id){
+    secs.forEach(s => document.getElementById(s).classList.toggle('hide', s !== id));
+    document.querySelectorAll('nav.side button[data-go]').forEach(b => {
+      if (b.dataset.go === id) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
+    });
+    window.scrollTo(0,0);
+  }
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
+  const pane = document.getElementById('pane');
+  const lab = pane.innerHTML;
+  const gate = `<div class="gate"><h3 style="font-size:18px">Solution is locked</h3><p class="muted">Try the exercise and the debug task first. Open it after your exercise passes, or after 30 minutes stuck on one point.</p><label><input type="checkbox" id="ok"> I attempted the exercise and the debug task</label><br><br><button class="btn" id="open" disabled>Show solution</button></div>`;
+  document.querySelectorAll('.tabs button').forEach(t => t.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === t));
+    const k = t.dataset.tab;
+    if (k === 'lab') pane.innerHTML = lab;
+    else if (k === 'solution') {
+      pane.innerHTML = gate;
+      const ok = document.getElementById('ok'), op = document.getElementById('open');
+      ok.onchange = () => op.disabled = !ok.checked;
+      op.onclick = () => pane.innerHTML = '<h3>Solution (reference)</h3><p>Your answer can differ and still be right. What matters is that it passes the checks and you can give a reason for each decision.</p>';
+    } else pane.innerHTML = '<h3 style="font-size:20px">' + t.textContent + '</h3><p class="muted">Mock-up: this tab shows the rendered file from the topic folder.</p>';
+  }));
+  document.getElementById('reveal').onclick = () => {
+    document.getElementById('answer').classList.remove('hide');
+    document.getElementById('rate').classList.remove('hide');
+    document.getElementById('reveal').classList.add('hide');
+  };
+  document.addEventListener('keydown', e => {
+    if (document.getElementById('cards').classList.contains('hide')) return;
+    if (e.code === 'Space') { e.preventDefault(); document.getElementById('reveal').click(); }
+  });
+</script>
+</body>
+</html>
