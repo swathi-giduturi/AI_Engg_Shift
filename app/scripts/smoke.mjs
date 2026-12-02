@@ -11,6 +11,8 @@ const checks = [
   ['/search/', 'Search'],
   ['/progress/', 'Progress'],
   ['/settings/', 'Export progress'],
+  ['/about/who/', 'The starting point'],
+  ['/about/how/', 'What went wrong'],
   ['/topic/1.1/lesson/', 'Python working environment'],
   ['/topic/2.2/solution/', 'The solution is locked'],
   ['/topic/2.2/quiz/', 'Show the answer'],

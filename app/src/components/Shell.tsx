@@ -12,6 +12,8 @@ const NAV = [
   { href: '/search/', label: 'Search' },
   { href: '/progress/', label: 'Progress' },
   { href: '/settings/', label: 'Settings' },
+  { href: '/about/who/', label: 'Who it is for' },
+  { href: '/about/how/', label: 'How it was built' },
 ]
 
 function applyTheme(t: 'light' | 'dark' | 'system') {

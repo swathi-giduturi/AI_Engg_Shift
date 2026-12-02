@@ -19,3 +19,6 @@ next-env.d.ts
 
 # Stray empty lockfile at the course root
 /package-lock.json
+
+# Session transcripts contain personal data and tool output: keep local, never commit
+backup/sessions/*/transcript.jsonl.gz

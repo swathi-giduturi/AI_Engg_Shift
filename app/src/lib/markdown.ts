@@ -19,6 +19,11 @@ const FILE_KEYS = ['lesson', 'lab', 'exercise', 'debug', 'solution', 'rubric', '
 export function rewriteHref(href: string, currentId: string): string | null {
   if (/^([a-z][a-z0-9+.-]*:|#|\/)/i.test(href)) return href
   const [pathPart, hash = ''] = href.split('#')
+  if (pathPart.endsWith('.md')) {
+    const top = pathPart.split('/').pop()!
+    const about: Record<string, string> = { 'WHO_IS_THIS_FOR.md': '/about/who/', 'HOW_THIS_WAS_BUILT.md': '/about/how/' }
+    if (about[top]) return `${about[top]}${hash ? `#${hash}` : ''}`
+  }
   if (!pathPart.endsWith('.md')) return null
   const base = pathPart.split('/').pop()!.replace(/\.md$/, '')
   const key = base === 'README' ? 'readme' : base

@@ -17,6 +17,10 @@ describe('rewriteHref', () => {
     expect(rewriteHref('../1.4-async-python/lesson.md', '2.5')).toBe('/topic/1.4/lesson/')
     expect(rewriteHref('../../01-foundations/module-lab/lab.md', '2.5')).toBe('/topic/lab-1/lab/')
   })
+  it('maps the two About pages', () => {
+    expect(rewriteHref('WHO_IS_THIS_FOR.md', '')).toBe('/about/who/')
+    expect(rewriteHref('../HOW_THIS_WAS_BUILT.md#what-went-wrong', '')).toBe('/about/how/#what-went-wrong')
+  })
   it('returns null for files that have no page', () => {
     expect(rewriteHref('../../../ROADMAP.md', '2.2')).toBeNull()
     expect(rewriteHref('../07-project-1/notes.md', '2.2')).toBeNull()

@@ -4,6 +4,8 @@ Written 2026-11-26. This is the handover guide. Read it first, whether you study
 
 ---
 
+> **New here?** Read [WHO_IS_THIS_FOR.md](WHO_IS_THIS_FOR.md) first to check the starting point, and [HOW_THIS_WAS_BUILT.md](HOW_THIS_WAS_BUILT.md) to see how the course was made and how far to trust it.
+
 ## 1. What this folder is
 
 This folder is a full self-study course for becoming an AI Agent Engineer. It has 87 topics in 16 modules, 13 module labs and 3 projects (9 milestones). The course was written from scratch, so nothing is skipped because of your background. `MASTER.md` says what you learn. `CLAUDE.md` says how a Claude mentor should work with you. `ROADMAP.md` gives the order and the estimated hours (about 635 hours in total).
@@ -71,6 +73,9 @@ Reading or watching never counts. If you skip a topic, record it as a gap (secti
 | Path | What it holds |
 |---|---|
 | `START_HERE.md` | This guide. |
+| `WHO_IS_THIS_FOR.md` | Who the course is for, the starting point it assumes, cost and time. |
+| `HOW_THIS_WAS_BUILT.md` | How the course was built: the thinking, the stages, what went wrong and what it taught. |
+| `backup/` | The sessions that built the course (compressed), the workflow scripts as they were run, and copies of the agent and skill sources. See `backup/README.md`. |
 | `MASTER.md` | What you learn: goals, competencies, the three projects, career aims. |
 | `CLAUDE.md` | How a Claude mentor must work with you (teaching style, progress rules, sessions). Claude Code reads it automatically. |
 | `ROADMAP.md` | Every module and topic in order, with outcomes, prerequisites, estimated hours, calendar views and open points. |
